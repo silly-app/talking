@@ -348,6 +348,67 @@ body::after{display:none}
 .two button{min-height:52px;border-radius:999px;font-size:17px;font-weight:700}
 .two .y{background:var(--green);color:#fff}
 .two .n{background:var(--chip);color:var(--ink)}
+
+/* ===== graphic language v4 (sunrise) ===== */
+:root{--bg:light-dark(#fcf2e7,#0f2621);--card:light-dark(#fffaf4,#163630)}
+body{background:light-dark(linear-gradient(180deg,#fdf6ee 0%,#fbeedf 100%),linear-gradient(180deg,#0f2621,#0c201b));min-height:100svh}
+body.onhome .top{display:none}
+.top{background:transparent!important}
+.hero{position:relative;height:74px;margin:0 -16px 0;padding:14px 18px 0}
+.hero h1{position:relative;z-index:1;font-size:30px;font-weight:800;margin:0}
+.heroart{position:absolute;left:0;top:-6px;width:200px;height:110px;pointer-events:none}
+.wkblock{margin-top:2px}
+.wkblock h2.wk{display:flex;align-items:center;gap:8px;font-size:20px;font-weight:800;margin:0}
+.wkblock .week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:10px}
+.wkblock .day .dot{aspect-ratio:1;max-width:40px;margin:0 auto;border-radius:50%;display:grid;place-items:center;background:var(--card);box-shadow:0 4px 10px rgba(120,80,40,.10);font-weight:700;font-size:15px;color:var(--ink);position:relative}
+.wkblock .day.on .dot{background:var(--grad);color:#1b1b1b;box-shadow:0 4px 10px rgba(245,137,46,.35)}
+.wkblock .day.today:not(.on) .dot{background:conic-gradient(var(--coral) 0 30%,rgba(242,135,44,.18) 30%)!important}
+.wkblock .day.today:not(.on) .dot::after{content:"";position:absolute;inset:3px;border-radius:50%;background:#fff3e2;z-index:-1}
+.wkblock .day .dot{isolation:isolate}
+.wkblock .day.future{opacity:1}.wkblock .day.future .dot{color:var(--soft)}
+.wkblock .log{margin-top:8px!important}
+.tipbox{background:linear-gradient(160deg,#1d5a44,#123f31)!important;border-radius:26px!important;box-shadow:0 12px 26px rgba(20,70,59,.25)!important}
+.tipleaf{position:absolute;left:6px;bottom:6px;width:46px;height:46px;z-index:1;pointer-events:none}
+.tipbox .wave{display:none}
+.tipdots i.on{background:var(--grad)!important}
+.acts{display:flex;align-items:center;justify-content:center;gap:22px;margin:14px 0 6px;position:relative}
+.rb{width:58px;height:58px;min-height:58px;border-radius:50%;display:grid;place-items:center;background:var(--card);color:var(--green);box-shadow:0 8px 18px rgba(120,80,40,.14);text-decoration:none}
+.play{position:relative;width:74px;height:74px;min-height:74px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 40% 30%,#ffb45c,#f5862a);box-shadow:0 10px 24px rgba(245,134,42,.45)}
+.play svg{margin-inline-start:4px}
+.play .cnt{position:absolute;top:-2px;right:-2px;min-width:24px;height:24px;border-radius:12px;background:var(--green);color:#fff;font-size:13px;font-weight:700;display:grid;place-items:center;padding:0 6px}
+.clrsm{position:absolute;left:4px;width:34px;height:34px;min-height:34px;border-radius:50%;background:var(--chip);color:var(--soft);font-size:14px}
+.ex{background:var(--card)!important;box-shadow:0 8px 20px rgba(120,80,40,.10)!important;border:2px solid transparent!important;border-radius:22px!important}
+.exw:has(.pick[aria-pressed=true]) .ex{border-color:var(--coral)!important;outline:0!important}
+.ex .ic{background:linear-gradient(160deg,#e7f1e2,#d6e8d3)!important;border-radius:14px!important}
+.pick{inset-inline-end:auto!important;inset-inline-start:-6px!important;top:-8px!important;width:28px!important;height:28px!important;min-height:28px!important;border:2px solid rgba(242,135,44,.35)!important;background:var(--card)!important;font-size:13px!important;font-weight:800!important}
+.pick[aria-pressed=true]{background:var(--grad)!important;border:0!important;color:#fff!important;box-shadow:0 3px 8px rgba(245,137,46,.4)}
+.ex .done{inset-inline-start:auto!important;inset-inline-end:-4px!important;top:-6px!important}
+.hills{display:block;width:calc(100% + 32px);height:48px;margin:12px -16px -10px}
+.wrap:has(.grid)>section:has(.grid){flex:1;display:flex;flex-direction:column;min-height:0}
+.stage,.exhead,.card{background:var(--card)}
+.stage::after{background:none!important}
+.ctrl .again,.go.alt,.startsm{background:radial-gradient(circle at 40% 30%,#ffb45c,#f5862a)!important;color:#fff!important}
+.finish{background:linear-gradient(160deg,#1d5a44,#123f31)!important}
+.swap,.ctrl button:not(.again){background:var(--card)!important;box-shadow:0 6px 14px rgba(120,80,40,.10)!important;border:0!important}
+.dbox{background:var(--card)!important}
+.two .y{background:linear-gradient(160deg,#1d5a44,#123f31)}
+
+/* v4 fit */
+.hero{height:58px!important;padding-top:10px!important}
+.hero h1{font-size:27px!important}
+.heroart{width:150px!important;height:84px!important;top:-4px!important}
+.wkblock h2.wk{font-size:17px!important}.wkblock h2.wk svg{width:20px;height:20px}
+.wkblock .week{margin-top:6px!important}
+.wkblock .day .dot{max-width:36px!important;font-size:14px!important}
+.acts{margin:10px 0 4px!important;gap:18px!important}
+.rb{width:50px!important;height:50px!important;min-height:50px!important}.rb svg{width:22px;height:22px}
+.play{width:64px!important;height:64px!important;min-height:64px!important}.play svg{width:28px;height:28px}
+.grid{grid-auto-rows:minmax(56px,1fr)!important;gap:8px!important}
+.hills{height:34px!important;margin-top:8px!important}
+.tipdeck{margin-top:8px!important}
+.ex .t{font-size:13px!important}.ex .n{font-size:20px!important;width:26px!important}.ex{gap:6px!important;padding:6px 8px!important}.ex .ic{width:34px!important;height:34px!important}
+.tipleaf{bottom:30px!important;width:38px!important;height:38px!important}
+.hills{height:26px!important;margin-top:6px!important}
 @media (prefers-reduced-motion:reduce){.breath .ball{transition:none}.mini-breath{animation:none}}
 </style>
 </head>
@@ -417,6 +478,7 @@ const ICON={
 6:'<path d="M5 18c0-5 1-8 4.5-10M5 18a2.5 2.5 0 1 0 0-.1M13 18c0-5 1-8 4.5-10M13 18a2.5 2.5 0 1 0 0-.1"/><circle cx="7" cy="16" r="2.5" fill="currentColor"/><circle cx="15" cy="16" r="2.5" fill="currentColor"/>',
 7:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6"/>',
 8:'<path d="M3 5h12v8H8l-3 2.5V13H3z"/><path d="M18 9h3v8h-2v2.5L16 17h-5v-2"/>'};
+const HILLS=`<svg class="hills" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="hf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9cfa5"/><stop offset="1" stop-color="#6fa775"/></linearGradient></defs><path d="M0 34C60 14 120 18 190 32S320 44 400 22V60H0z" fill="#d9ead0"/><path d="M0 48C80 30 160 36 240 46S350 50 400 40V60H0z" fill="url(#hf)"/></svg>`;
 const WAVES=`<svg class="foot" viewBox="0 0 400 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30C70 5 140 10 210 30S340 50 400 20V70H0z" fill="#2f6b53" opacity=".35"/><path d="M0 50C80 25 170 35 250 48S360 52 400 38V70H0z" fill="#14463b"/></svg>`;
 const ALLTIPS=()=>[["חשוב לזכור","המטרה היא לא לדבר מהר יותר או להתאמץ יותר, אלא לדבר בצורה ברורה, נוחה ויעילה ככל האפשר."],...TIPS.map(t=>["",t])];
 const TIPS=["מטרת התרגול: דיבור בהיר יותר, הגייה מדויקת, תיאום בין הנשימה לדיבור, ופחות מאמץ בשיחה.","5–10 דקות ביום מספיקות, לפי רמת האנרגיה.","אין צורך בכל התרגילים בכל יום. בוחרים 3–4 ומשלבים ביניהם הפסקות.","מתרגלים בנחת, בלי לחץ ובלי להפעיל כוח מוגזם.","דבר בקצב שנוח לך. אין צורך למהר.","השתדל להגות את המילים בצורה ברורה, ללא הפעלת כוח מוגזם.","קח נשימה רגועה לפני תחילת המשפט.","חלק משפטים ארוכים למשפטים קצרים יותר.","אם מילה אינה יוצאת ברורה, עצור לרגע ונסה שוב בנחת.","בחר לתרגל בשעות שבהן אתה מרגיש ערני יותר.","כשאתה מרגיש עייפות, מתח או מאמץ מוגבר, עצור ונוח.","אין צורך להמשיך בתרגול אם הדיבור הופך לקשה יותר."];
@@ -451,21 +513,29 @@ function home(){
   const t=today();
   const hid=S.hid||[];const vis=ALLTIPS().map((x,i)=>[x[0],x[1],i]).filter(x=>!hid.includes(x[1]));const hidN=ALLTIPS().length-vis.length;
   return `
-  <section class="card leaf">
+  <header class="hero"><h1>מדברים בנחת</h1><svg class="heroart" viewBox="0 0 220 120" aria-hidden="true"><defs><radialGradient id="sun" cx=".5" cy=".6" r=".6"><stop offset="0" stop-color="#ffd27a"/><stop offset="1" stop-color="#f59a3a"/></radialGradient><linearGradient id="hl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9d8bd"/><stop offset="1" stop-color="#e9f1e3" stop-opacity="0"/></linearGradient><linearGradient id="hl2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fbf95"/><stop offset="1" stop-color="#dfeedd" stop-opacity="0"/></linearGradient></defs><circle cx="128" cy="78" r="30" fill="url(#sun)" opacity=".9"/><path d="M40 120C70 70 110 62 150 82S205 96 220 92V120z" fill="url(#hl)"/><path d="M0 120C30 92 70 80 110 96S170 112 220 108V120z" fill="url(#hl2)" opacity=".8"/><g><path d="M6 112C30 80 52 48 88 16" stroke="#4f7a3a" stroke-width="2.2" fill="none"/><g fill="#5f8f44"><path d="M22 92c-12-16-10-32 2-40 6 16 4 30-2 40z"/><path d="M40 68c-6-18 0-32 14-38 4 16-2 30-14 38z"/><path d="M60 44c-2-16 6-28 20-32 0 16-8 26-20 32z"/></g><g fill="#7eaa57"><path d="M26 96c18-6 34-2 42 10-16 4-32 0-42-10z"/><path d="M44 72c18-8 34-4 44 8-16 6-32 2-44-8z"/><path d="M66 48c16-8 30-6 38 4-14 6-28 4-38-4z"/></g></g></svg></header>
+  <section class="wkblock">
     <h2 class="wk"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="var(--coral)" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>השבוע שלי</h2>
-    <div class="week">${days.map(d=>{const n=(S.log[dkey(d)]||[]).length;return `<div class="day ${n?"on":""} ${dkey(d)===nowK?"today":""} ${dkey(d)>nowK?"future":""}"><div class="dot">${n?'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m6 12.5 4 4 8-9"/></svg>':""}</div>${names[d.getDay()]}</div>`}).join("")}</div>
+    <div class="week">${days.map(d=>{const n=(S.log[dkey(d)]||[]).length;return `<div class="day ${n?"on":""} ${dkey(d)===nowK?"today":""} ${dkey(d)>nowK?"future":""}"><div class="dot">${names[d.getDay()]}</div></div>`}).join("")}</div>
     ${t.length?`<ul class="tips log">${t.map(x=>{const ex=EX.find(y=>y.id===x.ex);return `<li><button class="lrow" data-open="${ex.id}"><span>${ex.id} · ${ex.short}</span><span class="lfeel">${FEEL[x.feel]||""} ‹</span></button></li>`}).join("")}</ul>`:""}
   </section>
   <div class="tipdeck" aria-roledescription="קרוסלה" aria-label="דגשים חשובים">
     <div class="tipbox"><div class="tiptrack" id="tipTrack">${vis.map(([h,t,i])=>`<div class="tipcard"><button class="hidetip" data-hidetip="${i}" aria-label="הסתרת הדגש">✕</button>${h?`<b>${h}</b>`:""}${t}</div>`).join("")}</div>
-    <svg class="wave" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40C80 10 160 20 230 38S350 60 400 30V60H0z" fill="#2f6b53" opacity=".55"/><path d="M0 52C90 30 180 44 260 50S360 46 400 44V60H0z" fill="#3d7d61" opacity=".7"/></svg></div>
+    <svg class="tipleaf" viewBox="0 0 60 60" aria-hidden="true"><path d="M6 56C18 40 30 26 46 10" stroke="#c9b35a" stroke-width="1.6" fill="none"/><g fill="#d8b44a"><path d="M14 48c-8-10-6-20 2-26 4 10 2 18-2 26z"/><path d="M26 34c-4-12 0-20 10-24 2 10-2 18-10 24z"/></g><g fill="#9fbf5a"><path d="M16 50c12-4 22 0 28 8-10 2-20 0-28-8z"/><path d="M28 36c12-4 22-2 28 6-10 4-20 2-28-6z"/></g></svg><svg class="wave" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40C80 10 160 20 230 38S350 60 400 30V60H0z" fill="#2f6b53" opacity=".55"/><path d="M0 52C90 30 180 44 260 50S360 46 400 44V60H0z" fill="#3d7d61" opacity=".7"/></svg></div>
     <div class="tipnav"><button id="tipPrev" aria-label="הדגש הקודם">›</button><div class="tipmid"><div class="tipdots" id="tipDots">${vis.map((_,i)=>`<i class="${i===0?"on":""}"></i>`).join("")}</div><button class="hidecur" id="hideCur">הסתר את הדגש הזה</button></div><button id="tipNext" aria-label="הדגש הבא">‹</button></div>
     ${hidN?`<button class="restore" id="restoreTips">החזרת דגשים שהוסתרו (${hidN})</button>`:""}
   </div>
-  <section style="margin-top:10px">
+  <div class="acts">
+    <a class="rb" href="meter.html" aria-label="מד קול"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg></a>
+    <button class="play" id="start" aria-label="התחל תרגול יומי"><svg viewBox="0 0 24 24" width="34" height="34"><path d="M8 5.5v13l10.5-6.5z" fill="#fff"/></svg>${S.sel.length?`<span class="cnt">${S.sel.length}</span>`:""}</button>
+    <button class="rb" id="randSel" aria-label="בחירה אקראית של 4 תרגילים"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h3.5c4 0 5 10 9 10H21M18 14l3 3-3 3M3 17h3.5c1.6 0 2.7-1.6 3.6-3.5M21 7h-5.5c-1.6 0-2.7 1.6-3.6 3.5M18 4l3 3-3 3"/></svg></button>
+    ${S.sel.length?`<button class="clrsm" id="clearSel" aria-label="ניקוי הבחירה">✕</button>`:""}
+  </div>
+  <section>
     
     <div class="grid">${EX.map(x=>`<div class="exw"><button class="ex" data-open="${x.id}"><span class="n">${String(x.id).padStart(2,"0")}</span><span class="t">${x.title}</span><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${ICON[x.id]}</svg></span><span class="chev" aria-hidden="true">‹</span>${doneToday(x.id)?`<span class="done" aria-label="בוצע היום">✓</span>`:""}</button><button class="pick" data-sel="${x.id}" aria-pressed="${S.sel.includes(x.id)}" aria-label="בחירת תרגיל ${x.id} לרצף">${S.sel.includes(x.id)?S.sel.indexOf(x.id)+1:""}</button></div>`).join("")}</div>
   </section>
+  ${HILLS}
 `}
 
 let P={part:0,i:0,reps:{},sylOn:false,q:0,breathN:0};
@@ -510,7 +580,7 @@ function wireTips(){const tr=$("#tipTrack");if(!tr)return;const cards=[...tr.chi
   let st;tr.addEventListener("scroll",()=>{clearTimeout(st);st=setTimeout(()=>{const r=tr.getBoundingClientRect();let best=0,bd=1e9;cards.forEach((c,i)=>{const d=Math.abs(c.getBoundingClientRect().right-r.right);if(d<bd){bd=d;best=i}});tipIdx=best;mark()},80)});
   $("#tipNext").onclick=()=>go(tipIdx+1);$("#tipPrev").onclick=()=>go(tipIdx-1)}
 function render(){
-  $("#topAct").innerHTML=view.name==="home"?`<button class="startsm" id="start"><svg viewBox="0 0 24 24" width="13" height="13"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></svg>התחל${S.sel.length?" · "+S.sel.length:""}</button><button class="rand" id="randSel" aria-label="בחירה אקראית של 4 תרגילים"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h3.5c4 0 5 10 9 10H21M18 14l3 3-3 3M3 17h3.5c1.6 0 2.7-1.6 3.6-3.5M21 7h-5.5c-1.6 0-2.7 1.6-3.6 3.5M18 4l3 3-3 3"/></svg>4</button>${S.sel.length?`<button class="clr" id="clearSel" aria-label="ניקוי בחירה">✕</button>`:""}`:"";
+  document.body.classList.toggle("onhome",view.name==="home");$("#topAct").innerHTML=false?`<button class="startsm" id="start"><svg viewBox="0 0 24 24" width="13" height="13"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></svg>התחל${S.sel.length?" · "+S.sel.length:""}</button><button class="rand" id="randSel" aria-label="בחירה אקראית של 4 תרגילים"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h3.5c4 0 5 10 9 10H21M18 14l3 3-3 3M3 17h3.5c1.6 0 2.7-1.6 3.6-3.5M21 7h-5.5c-1.6 0-2.7 1.6-3.6 3.5M18 4l3 3-3 3"/></svg>4</button>${S.sel.length?`<button class="clr" id="clearSel" aria-label="ניקוי בחירה">✕</button>`:""}`:"";
   $("#backBtn").hidden=view.name==="home";$("#micLink").hidden=view.name!=="home";
   app.innerHTML=view.name==="home"?home():exView();
   if(view.name==="home")wireTips();
