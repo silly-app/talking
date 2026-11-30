@@ -419,13 +419,38 @@ body.onhome .top{display:none}
 .abar .play .cnt{top:-6px;right:-4px}
 .acts:has(.clrsm) .abar{width:min(calc(100% - 44px),320px);margin-left:40px}
 .clrsm{position:absolute;left:0;top:50%;transform:translateY(-50%);width:30px!important;height:30px!important;min-height:30px!important}
+
+/* v5: exercise screens in the same language */
+.topart{position:absolute;left:44px;top:-8px;width:110px;height:60px;pointer-events:none;opacity:.95}
+.hillsfix{position:fixed;left:0;right:0;bottom:0;z-index:0;pointer-events:none}
+.hillsfix .hills{margin:0!important;width:100%!important;height:40px!important}
+.wrap:has(.exhead){padding-bottom:28px!important}
+.exhead,.stage{border-radius:24px!important;box-shadow:0 8px 20px rgba(120,80,40,.10)!important}
+.exhead .exnum{font-size:26px!important;font-weight:800}
+.exhead .ic.big{background:linear-gradient(160deg,#e7f1e2,#d6e8d3)!important;border-radius:14px!important}
+.exhead .tip{background:linear-gradient(160deg,#eef5ea,#e2eedd)!important}
+.mtog{background:linear-gradient(160deg,#eef5ea,#e2eedd)!important}
+.mtog[aria-pressed=true]{background:linear-gradient(160deg,#1d5a44,#123f31)!important}
+.tabs button{background:var(--card)!important;box-shadow:0 4px 10px rgba(120,80,40,.10)!important}
+.tabs button[aria-selected=true]{background:linear-gradient(160deg,#1d5a44,#123f31)!important;color:#fff!important}
+.toggle{background:linear-gradient(160deg,#eef5ea,#e2eedd)!important}
+.ctrl .again{background:linear-gradient(180deg,#ffa246,#f57f1c)!important;color:#fff!important;box-shadow:0 8px 18px rgba(245,127,28,.35)!important}
+.go.alt{background:linear-gradient(180deg,#ffa246,#f57f1c)!important;color:#fff!important}
+.bar{background:var(--card)!important}
+.dbox{border-radius:28px!important}
+.dbox .feel button{background:var(--card)!important;border:0!important;box-shadow:0 6px 14px rgba(120,80,40,.12)!important;min-height:50px}
+.dbox .feel button[aria-pressed=true],.dbox .feel button:hover{background:linear-gradient(180deg,#ffa246,#f57f1c)!important;color:#fff!important}
+.swrand{background:linear-gradient(180deg,#ffa246,#f57f1c)!important;color:#fff!important}
+.swlist button{background:var(--card)!important;box-shadow:0 4px 10px rgba(120,80,40,.08)}
+.breath .ball{background:radial-gradient(circle at 35% 30%,#fff1d6,#ffb45c 45%,#f57f1c)!important;box-shadow:0 14px 34px rgba(245,127,28,.35)!important}
+.wrap{z-index:1}
 @media (prefers-reduced-motion:reduce){.breath .ball{transition:none}.mini-breath{animation:none}}
 </style>
 </head>
 <body>
 <div class="top">
   <span class="tsp"><a class="miclink" id="micLink" href="meter.html" aria-label="מד קול"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></a></span>
-  <div class="name">מדברים בנחת</div>
+  <div class="name">מדברים בנחת</div><svg class="topart" viewBox="0 0 220 120" aria-hidden="true"><defs><radialGradient id="sun2" cx=".5" cy=".6" r=".6"><stop offset="0" stop-color="#ffd27a"/><stop offset="1" stop-color="#f59a3a"/></radialGradient><linearGradient id="hl3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9d8bd"/><stop offset="1" stop-color="#e9f1e3" stop-opacity="0"/></linearGradient><linearGradient id="hl4" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fbf95"/><stop offset="1" stop-color="#dfeedd" stop-opacity="0"/></linearGradient></defs><circle cx="128" cy="78" r="30" fill="url(#sun2)" opacity=".9"/><path d="M40 120C70 70 110 62 150 82S205 96 220 92V120z" fill="url(#hl3)"/><path d="M0 120C30 92 70 80 110 96S170 112 220 108V120z" fill="url(#hl4)" opacity=".8"/><g><path d="M6 112C30 80 52 48 88 16" stroke="#4f7a3a" stroke-width="2.2" fill="none"/><g fill="#5f8f44"><path d="M22 92c-12-16-10-32 2-40 6 16 4 30-2 40z"/><path d="M40 68c-6-18 0-32 14-38 4 16-2 30-14 38z"/><path d="M60 44c-2-16 6-28 20-32 0 16-8 26-20 32z"/></g><g fill="#7eaa57"><path d="M26 96c18-6 34-2 42 10-16 4-32 0-42-10z"/><path d="M44 72c18-8 34-4 44 8-16 6-32 2-44-8z"/><path d="M66 48c16-8 30-6 38 4-14 6-28 4-38-4z"/></g></g></svg>
   <span class="tsp tl"><span id="topAct"></span><button class="back" id="backBtn" hidden aria-label="חזרה למסך הבית"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></span>
 </div>
 <main class="wrap" id="app"></main>
@@ -583,7 +608,7 @@ function exView(){
     <div class="tip"><b>הדגש:</b> ${ex.tip}</div>
     <details class="how"><summary>איך עושים? (${ex.steps.length} שלבים)</summary><ol class="steps">${ex.steps.map(s=>`<li>${s}</li>`).join("")}</ol></details></section>
     ${body}
-    <div class="frow"><button class="finish" id="finishBtn">${mine?`סימנת היום: ${FEEL[mine.feel]} · לשנות`:"סיימתי את התרגיל ✓"}</button><button class="swap" id="swapBtn"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h14l-3-3M20 16H6l3 3"/></svg>החלף תרגיל</button></div>`}
+    <div class="frow"><button class="finish" id="finishBtn">${mine?`סימנת היום: ${FEEL[mine.feel]} · לשנות`:"סיימתי את התרגיל ✓"}</button><button class="swap" id="swapBtn"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h14l-3-3M20 16H6l3 3"/></svg>החלף תרגיל</button></div><div class="hillsfix">${HILLS}</div>`}
 let tipIdx=0;
 function wireTips(){const tr=$("#tipTrack");if(!tr)return;const cards=[...tr.children],dots=[...$("#tipDots").children];
   const go=(i,b="smooth")=>{tipIdx=(i+cards.length)%cards.length;const r=tr.getBoundingClientRect(),c=cards[tipIdx].getBoundingClientRect();tr.scrollBy({left:c.right-r.right,behavior:b})};
