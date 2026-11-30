@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#14463b">
+<title>מד קול</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, encouraging, never alarming — a gentle mirror for the voice
+   IDEA: a soft dial on linen paper, like a breathing instrument from the practice app
+   PICTURE: a big half-circle gauge with a green "comfortable" arc and a needle that sways with the voice
+   COLOUR and TYPE: linen cream, forest green, warm orange; Heebo 800 titles
+   LAYOUT: one column on a phone, gauge first, then the start button, then a short live trace and stats */
+:root{color-scheme:light dark;
+--bg:light-dark(#f6efe7,#0f2621);--card:light-dark(#fcf8f3,#163630);--ink:light-dark(#121d1a,#f3ece2);
+--soft:light-dark(#5d6763,#b5c4bd);--green:light-dark(#14463b,#2f7a64);--mint:light-dark(#cfe0d4,#2a5a4c);
+--orange:light-dark(#f2872c,#ffa24f);--chip:light-dark(#efe6db,#1d413a);--line:light-dark(#ece2d6,#21463e);
+--grad:linear-gradient(180deg,#ffbe6b,#f5892e);--shadow:light-dark(0 10px 24px rgba(80,60,40,.08),0 10px 24px rgba(0,0,0,.25))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Heebo,system-ui,sans-serif;overflow-x:clip}
+body::after{content:"";position:fixed;top:0;right:0;width:110px;height:80px;background:linear-gradient(160deg,#cfe0d4 0%,#2f6b53 45%,#14463b 100%);clip-path:polygon(0 0,100% 0,100% 100%,62% 58%);pointer-events:none;z-index:0}
+.wrap{max-width:520px;margin:0 auto;padding:12px 16px 0;position:relative;z-index:1}
+h1{font-weight:800;font-size:24px;text-align:center;margin:6px 0 2px}
+.sub{text-align:center;color:var(--soft);margin:0 0 10px;font-size:14px}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-height:44px;border-radius:999px}
+button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.card{background:var(--card);border-radius:26px;box-shadow:var(--shadow);padding:16px;margin-top:12px}
+.gauge{position:relative;padding:8px 8px 0}
+.gauge svg{display:block;width:100%;height:auto}
+.read{text-align:center;margin-top:-4px}
+.num{font-weight:800;font-size:clamp(44px,13vw,60px);line-height:1}
+.num small{font-size:18px;font-weight:500;color:var(--soft);margin-inline-start:4px}
+.msg{min-height:26px;text-align:center;font-weight:500;margin:6px 0 0;font-size:17px}
+.msg.ok{color:var(--green)}.msg.hi{color:var(--orange)}.msg.lo{color:var(--soft)}
+.go{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:54px;margin-top:12px;background:var(--grad);color:#1b1b1b;font-weight:800;font-size:18px;box-shadow:0 8px 18px rgba(245,137,46,.3)}
+.go.stop{background:var(--green);color:#fff;box-shadow:0 8px 18px rgba(20,70,59,.25)}
+.row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.row button{flex:1 1 40%;background:var(--chip);font-size:15px;font-weight:500;padding:0 12px}
+.row button[aria-pressed=true]{background:var(--green);color:#fff}
+.trace{position:relative;height:96px;margin-top:4px}
+.trace canvas{position:absolute;inset:0;width:100%;height:100%}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px;text-align:center}
+.stat{background:var(--chip);border-radius:16px;padding:8px 4px}
+.stat b{display:block;font-size:22px;font-weight:800}
+.stat span{font-size:12px;color:var(--soft)}
+.note{font-size:13px;color:var(--soft);margin:10px 4px 0}
+.err{background:#ffe6d6;color:#7a2e0b;border-radius:16px;padding:12px 14px;margin-top:12px;display:none}
+.cal{display:none;text-align:center}
+.cal.show{display:block}
+.bar{height:10px;border-radius:10px;background:var(--chip);overflow:hidden;margin:10px 0}
+.bar i{display:block;height:100%;width:0;background:var(--grad);transition:width .2s}
+.back{display:block;text-align:center;color:var(--green);margin:14px 0 6px;font-weight:500}
+.foot{display:block;width:100%;height:60px;margin-top:10px}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>מד קול</h1>
+  <p class="sub">רואים את עוצמת הקול בזמן שמדברים. המטרה: קול נוח, בלי להתאמץ.</p>
+
+  <section class="card">
+    <div class="gauge">
+      <svg viewBox="0 0 300 170" aria-hidden="true">
+        <path d="M30 150A120 120 0 0 1 270 150" fill="none" stroke="var(--chip)" stroke-width="22" stroke-linecap="round"/>
+        <path id="zoneArc" d="" fill="none" stroke="var(--mint)" stroke-width="22"/>
+        <path id="hiArc" d="" fill="none" stroke="var(--orange)" stroke-width="22" opacity=".35"/>
+        <g id="ticks"></g>
+        <line id="needle" x1="150" y1="150" x2="150" y2="44" stroke="var(--green)" stroke-width="5" stroke-linecap="round" style="transition:transform .12s linear;transform-origin:150px 150px;transform:rotate(-90deg)"/>
+        <circle cx="150" cy="150" r="9" fill="var(--green)"/>
+      </svg>
+      <div class="read"><div class="num" id="num">--<small>dB</small></div></div>
+    </div>
+    <p class="msg lo" id="msg">לחץ "התחל מדידה" ואשר גישה למיקרופון</p>
+    <button class="go" id="goBtn"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg><span>התחל מדידה</span></button>
+    <div class="err" id="err"></div>
+  </section>
+
+  <section class="card cal" id="calBox">
+    <h2 style="margin:0;font-size:19px;font-weight:800">מכיילים את הקול הנוח שלך</h2>
+    <p style="margin:6px 0 0">דבר בקול הרגיל והנוח שלך, למשל: "בוקר טוב, מה שלומך? היום אני מרגיש טוב."</p>
+    <div class="bar"><i id="calBar"></i></div>
+    <p class="soft" id="calTxt" style="margin:0;color:var(--soft)">5 שניות…</p>
+  </section>
+
+  <section class="card">
+    <div class="trace"><canvas id="cv"></canvas></div>
+    <div class="stats">
+      <div class="stat"><b id="sIn">--</b><span>בטווח הנוח</span></div>
+      <div class="stat"><b id="sAvg">--</b><span>ממוצע בדיבור</span></div>
+      <div class="stat"><b id="sMax">--</b><span>הכי חזק</span></div>
+    </div>
+    <div class="row">
+      <button id="calBtn">כיול לפי הקול שלי</button>
+      <button id="resetBtn">איפוס נתונים</button>
+      <button id="vibBtn" aria-pressed="false">רטט כשהקול עולה</button>
+    </div>
+    <p class="note" id="zoneTxt"></p>
+    <p class="note">המספרים בקירוב: מיקרופון של טלפון לא מכויל כמו מכשיר מקצועי. כדאי להחזיק את הטלפון באותו מרחק מהפה בכל פעם, בערך 30 ס״מ.</p>
+  </section>
+  <svg class="foot" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 26C70 4 140 8 210 26S340 44 400 16V60H0z" fill="#2f6b53" opacity=".35"/><path d="M0 44C80 22 170 30 250 42S360 46 400 32V60H0z" fill="#14463b"/></svg>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const MIN=30,MAX=100,KEY="madkol-v1";
+let C={offset:100,zone:[55,70],vib:false};
+try{const r=localStorage.getItem(KEY);if(r)C=Object.assign(C,JSON.parse(r))}catch(e){}
+const saveC=()=>{try{localStorage.setItem(KEY,JSON.stringify(C))}catch(e){}};
+const ang=db=>-90+180*Math.min(1,Math.max(0,(db-MIN)/(MAX-MIN)));
+const pt=(db,r)=>{const a=(ang(db)-90)*Math.PI/180;return [150+r*Math.cos(a),150+r*Math.sin(a)]};
+const arc=(a,b,r)=>{const[x1,y1]=pt(a,r),[x2,y2]=pt(b,r);return `M${x1.toFixed(1)} ${y1.toFixed(1)}A${r} ${r} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)}`};
+function drawDial(){
+  $("#zoneArc").setAttribute("d",arc(C.zone[0],C.zone[1],120));
+  $("#hiArc").setAttribute("d",arc(C.zone[1],MAX,120));
+  let t="";for(let d=MIN;d<=MAX;d+=10){const[x1,y1]=pt(d,98),[x2,y2]=pt(d,88),[tx,ty]=pt(d,74);
+    t+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--soft)" stroke-width="2"/><text x="${tx}" y="${ty+4}" font-size="11" text-anchor="middle" fill="var(--soft)" font-family="Heebo">${d}</text>`}
+  $("#ticks").innerHTML=t;
+  $("#zoneTxt").textContent=`הטווח הנוח שלך: ${C.zone[0]}–${C.zone[1]} dB (האזור הירוק בשעון).`;
+  $("#vibBtn").setAttribute("aria-pressed",C.vib)}
+drawDial();
+
+let ctx=null,an=null,stream=null,buf=null,raf=0,running=false,sm=0,hist=[],cal=null,hiSince=0,lastVib=0;
+let st={n:0,sum:0,inZ:0,max:0};
+function reset(){st={n:0,sum:0,inZ:0,max:0};showStats()}
+function showStats(){$("#sIn").textContent=st.n?Math.round(100*st.inZ/st.n)+"%":"--";$("#sAvg").textContent=st.n?Math.round(st.sum/st.n):"--";$("#sMax").textContent=st.n?Math.round(st.max):"--"}
+
+async function start(){
+  $("#err").style.display="none";
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+  }catch(e){
+    const E=$("#err");E.style.display="block";
+    E.textContent=!window.isSecureContext||!navigator.mediaDevices?"הדפדפן לא מאפשר מיקרופון כאן. צריך לפתוח את הדף מהקישור בגיטהאב, בכרום.":"לא התקבלה גישה למיקרופון. אפשר לאשר אותה בהגדרות האתר בכרום (סמל המנעול ליד הכתובת) ולנסות שוב.";
+    return}
+  ctx=new (window.AudioContext||window.webkitAudioContext)();
+  const src=ctx.createMediaStreamSource(stream);an=ctx.createAnalyser();an.fftSize=2048;src.connect(an);
+  buf=new Float32Array(an.fftSize);running=true;sm=0;
+  $("#goBtn").classList.add("stop");$("#goBtn span").textContent="עצור מדידה";
+  try{if(navigator.wakeLock)navigator.wakeLock.request("screen").catch(()=>{})}catch(e){}
+  loop()}
+function stop(){running=false;cancelAnimationFrame(raf);try{stream.getTracks().forEach(t=>t.stop())}catch(e){}try{ctx.close()}catch(e){}
+  $("#goBtn").classList.remove("stop");$("#goBtn span").textContent="התחל מדידה";$("#msg").className="msg lo";$("#msg").textContent="המדידה נעצרה";cal=null;$("#calBox").classList.remove("show")}
+
+let lastUi=0;
+function loop(t){
+  raf=requestAnimationFrame(loop);
+  an.getFloatTimeDomainData(buf);let s=0;for(let i=0;i<buf.length;i++)s+=buf[i]*buf[i];
+  const rms=Math.sqrt(s/buf.length);const db=Math.max(MIN,Math.min(MAX,20*Math.log10(rms+1e-9)+C.offset));
+  sm=sm?sm+(db-sm)*(db>sm?.35:.12):db;
+  const now=performance.now();
+  hist.push(sm);if(hist.length>360)hist.shift();
+  const speaking=sm>C.zone[0]-8;
+  if(speaking&&!cal){st.n++;st.sum+=sm;if(sm>st.max)st.max=sm;if(sm>=C.zone[0]&&sm<=C.zone[1])st.inZ++}
+  if(cal){if(speaking)cal.vals.push(sm);const p=Math.min(1,(now-cal.t0)/5000);$("#calBar").style.width=p*100+"%";
+    if(p>=1)finishCal()}
+  if(sm>C.zone[1]){if(!hiSince)hiSince=now}else hiSince=0;
+  if(now-lastUi<100)return;lastUi=now;
+  $("#needle").style.transform=`rotate(${ang(sm)}deg)`;
+  $("#num").innerHTML=`${Math.round(sm)}<small>dB</small>`;
+  const m=$("#msg");
+  if(cal){m.className="msg lo";m.textContent="מקשיב לקול הנוח שלך…"}
+  else if(!speaking){m.className="msg lo";m.textContent="שקט. אפשר להתחיל לדבר"}
+  else if(hiSince&&now-hiSince>800){m.className="msg hi";m.textContent="הקול עלה. אפשר להנמיך, אין צורך להתאמץ";
+    if(C.vib&&now-lastVib>3000&&navigator.vibrate){navigator.vibrate(120);lastVib=now}}
+  else if(sm>=C.zone[0]){m.className="msg ok";m.textContent="קול נוח. ככה בדיוק"}
+  else{m.className="msg lo";m.textContent="קול שקט"}
+  drawTrace();if(!cal)showStats()}
+
+const cv=$("#cv");
+function drawTrace(){
+  const W=cv.clientWidth,H=cv.clientHeight,dpr=devicePixelRatio||1;
+  if(cv.width!==W*dpr){cv.width=W*dpr;cv.height=H*dpr}
+  const g=cv.getContext("2d");g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
+  const y=d=>H-(d-MIN)/(MAX-MIN)*H;
+  g.fillStyle="rgba(47,122,100,.18)";g.fillRect(0,y(C.zone[1]),W,y(C.zone[0])-y(C.zone[1]));
+  g.strokeStyle="#f2872c";g.lineWidth=2.5;g.lineJoin="round";g.beginPath();
+  hist.forEach((d,i)=>{const x=W-(hist.length-1-i)*(W/360);i?g.lineTo(x,y(d)):g.moveTo(x,y(d))});g.stroke();
+  g.fillStyle="#8a948f";g.font="11px Heebo";g.direction="rtl";g.textAlign="right";g.fillText("10 השניות האחרונות",W-4,12)}
+
+function startCal(){if(!running){$("#msg").textContent="קודם מתחילים מדידה, ואז מכיילים";return}
+  cal={t0:performance.now(),vals:[]};$("#calBox").classList.add("show");$("#calBar").style.width="0";$("#calTxt").textContent="5 שניות…";$("#calBox").scrollIntoView({behavior:"smooth",block:"center"})}
+function finishCal(){const v=cal.vals.sort((a,b)=>a-b);cal=null;
+  if(v.length<40){$("#calTxt").textContent="לא שמעתי מספיק דיבור. נסה שוב וקצת יותר קרוב לטלפון.";setTimeout(()=>$("#calBox").classList.remove("show"),2600);return}
+  const med=v[Math.floor(v.length/2)];C.zone=[Math.round(med-6),Math.round(med+6)];saveC();drawDial();reset();
+  $("#calTxt").textContent=`מעולה. הטווח הנוח שלך עכשיו ${C.zone[0]}–${C.zone[1]} dB.`;setTimeout(()=>$("#calBox").classList.remove("show"),2600)}
+
+$("#goBtn").onclick=()=>running?stop():start();
+$("#calBtn").onclick=startCal;
+$("#resetBtn").onclick=()=>{reset();hist=[];drawTrace()};
+$("#vibBtn").onclick=()=>{C.vib=!C.vib;saveC();drawDial()};
+new ResizeObserver(()=>drawTrace()).observe(cv);
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&running)stop()});
+}
+</script>
+</body>
+</html>
