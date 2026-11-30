@@ -409,6 +409,16 @@ body.onhome .top{display:none}
 .ex .t{font-size:13px!important}.ex .n{font-size:20px!important;width:26px!important}.ex{gap:6px!important;padding:6px 8px!important}.ex .ic{width:34px!important;height:34px!important}
 .tipleaf{bottom:30px!important;width:38px!important;height:38px!important}
 .hills{height:26px!important;margin-top:6px!important}
+
+/* action bar v5 */
+.acts{margin:10px 0 6px!important;display:flex;justify-content:center;position:relative}
+.abar{display:grid;grid-template-columns:1fr auto 1.6fr auto 1fr;align-items:center;width:min(100%,340px);height:62px;padding:6px;border-radius:999px;background:var(--card);box-shadow:0 10px 24px rgba(120,80,40,.14)}
+.ab{display:grid;place-items:center;height:100%;min-height:44px;color:var(--green);text-decoration:none;border-radius:999px}
+.sep{width:1px;height:28px;background:var(--line)}
+.abar .play{width:auto!important;height:50px!important;min-height:50px!important;margin:0 8px;border-radius:999px!important;background:linear-gradient(180deg,#ffa246,#f57f1c)!important;box-shadow:0 8px 18px rgba(245,127,28,.4)!important}
+.abar .play .cnt{top:-6px;right:-4px}
+.acts:has(.clrsm) .abar{width:min(calc(100% - 44px),320px);margin-left:40px}
+.clrsm{position:absolute;left:0;top:50%;transform:translateY(-50%);width:30px!important;height:30px!important;min-height:30px!important}
 @media (prefers-reduced-motion:reduce){.breath .ball{transition:none}.mini-breath{animation:none}}
 </style>
 </head>
@@ -525,11 +535,13 @@ function home(){
     <div class="tipnav"><button id="tipPrev" aria-label="הדגש הקודם">›</button><div class="tipmid"><div class="tipdots" id="tipDots">${vis.map((_,i)=>`<i class="${i===0?"on":""}"></i>`).join("")}</div><button class="hidecur" id="hideCur">הסתר את הדגש הזה</button></div><button id="tipNext" aria-label="הדגש הבא">‹</button></div>
     ${hidN?`<button class="restore" id="restoreTips">החזרת דגשים שהוסתרו (${hidN})</button>`:""}
   </div>
-  <div class="acts">
-    <a class="rb" href="meter.html" aria-label="מד קול"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg></a>
-    <button class="play" id="start" aria-label="התחל תרגול יומי"><svg viewBox="0 0 24 24" width="34" height="34"><path d="M8 5.5v13l10.5-6.5z" fill="#fff"/></svg>${S.sel.length?`<span class="cnt">${S.sel.length}</span>`:""}</button>
-    <button class="rb" id="randSel" aria-label="בחירה אקראית של 4 תרגילים"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h3.5c4 0 5 10 9 10H21M18 14l3 3-3 3M3 17h3.5c1.6 0 2.7-1.6 3.6-3.5M21 7h-5.5c-1.6 0-2.7 1.6-3.6 3.5M18 4l3 3-3 3"/></svg></button>
-    ${S.sel.length?`<button class="clrsm" id="clearSel" aria-label="ניקוי הבחירה">✕</button>`:""}
+  <div class="acts"><div class="abar">
+    <a class="ab" href="meter.html" aria-label="מד קול"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg></a>
+    <i class="sep"></i>
+    <button class="play" id="start" aria-label="התחל תרגול יומי"><svg viewBox="0 0 24 24" width="30" height="30"><path d="M8 5.5v13l10.5-6.5z" fill="#fff"/></svg>${S.sel.length?`<span class="cnt">${S.sel.length}</span>`:""}</button>
+    <i class="sep"></i>
+    <button class="ab" id="randSel" aria-label="בחירה אקראית של 4 תרגילים"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h3.5c4 0 5 10 9 10H21M18 14l3 3-3 3M3 17h3.5c1.6 0 2.7-1.6 3.6-3.5M21 7h-5.5c-1.6 0-2.7 1.6-3.6 3.5M18 4l3 3-3 3"/></svg></button>
+  </div>${S.sel.length?`<button class="clrsm" id="clearSel" aria-label="ניקוי הבחירה">✕</button>`:""}
   </div>
   <section>
     
@@ -548,7 +560,7 @@ function exView(){
   if(ex.kind==="breath"){
     body=`<div class="stage"><div class="breath" id="br"><div class="ball"></div><span id="brT">מוכן?</span></div>
     <p class="count" id="brC">נשימה ${P.breathN} מתוך 5 · שאיפה כ־4 שניות, נשיפה כ־6</p>
-    <button class="go alt" id="brGo" style="max-width:300px;margin-top:6px">${P.breathN?"עוד נשימה":"התחל נשימה מונחית"}</button></div>`}
+    <button class="go alt" id="brGo" style="max-width:300px;margin-top:6px">${P.breathN?"המשך נשימות":"התחל 5 נשימות מונחות"}</button></div>`}
   else if(ex.kind==="talk"){
     body=`<div class="stage"><p class="count">השאלה של היום</p><div class="word sm">${ex.qs[P.q]}</div>
     <p class="soft small" style="margin:0"><span class="mini-breath"></span>ענה בשניים או שלושה משפטים, עם נשימה ביניהם.</p>
@@ -628,9 +640,11 @@ const H=ev=>{
   const ex=EX.find(x=>x.id===view.id);
   if(b.id==="sylT"){P.sylOn=!P.sylOn;render();return}
   if(b.id==="nextQ"){P.q=(P.q+1+Math.floor(Math.random()*8))%ex.qs.length;render();return}
-  if(b.id==="brGo"){if(brTimer)return;const el=$("#br");b.disabled=true;
-    breathe(el,$("#brT"),()=>{brTimer=null;P.breathN++;$("#brC").textContent="נשימה "+P.breathN+" מתוך 5";b.disabled=false;b.textContent=P.breathN>=3?"עוד נשימה (או סיום למטה)":"עוד נשימה";
-      if(P.breathN>=3)$("#brT").textContent="עכשיו הלסת משוחררת"});return}
+  if(b.id==="brGo"){if(brTimer){stopBreath();const el=$("#br");el.classList.remove("in","out");$("#brT").textContent="עצרנו";b.textContent="המשך נשימות";return}
+    if(P.breathN>=5)P.breathN=0;b.textContent="עצירה";const el=$("#br");
+    const run=()=>{$("#brC").textContent="נשימה "+(P.breathN+1)+" מתוך 5";breathe(el,$("#brT"),()=>{P.breathN++;
+      if(P.breathN<5){brTimer=setTimeout(run,900)}else{brTimer=null;$("#brT").textContent="יפה מאוד";b.textContent="עוד סבב של 5";toast("סיימת 5 נשימות. הלסת והכתפיים משוחררות.")}})};
+    run();return}
   if(b.id==="next"){advance(ex);return}
   if(b.id==="prev"){if(P.i>0){P.i--}else if(P.part>0){P.part--;P.i=ex.parts[P.part].items.length-1}P.sylOn=false;render();return}
   if(b.id==="finishBtn"){openDlg("finish");return}
