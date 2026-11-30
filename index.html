@@ -333,6 +333,17 @@ body::after{display:none}
 .ex .done{bottom:auto!important;top:-6px!important;inset-inline-start:-4px!important;width:20px!important;height:20px!important}
 .card.leaf .log{margin-top:8px!important}
 .wrap{padding-bottom:16px!important}
+
+/* tiles fill the rest of the screen */
+.wrap:has(.grid){display:flex;flex-direction:column;min-height:calc(100svh - 58px);padding-bottom:10px!important}
+.wrap:has(.grid)>section:last-child{flex:1;display:flex;flex-direction:column;min-height:0}
+.grid{flex:1;grid-auto-rows:minmax(62px,1fr);max-height:520px}
+.ex{min-height:0!important;padding:8px 10px!important;gap:8px!important;border-radius:20px!important}
+.ex .n{font-size:22px!important;width:28px}
+.ex .t{font-size:14px!important;line-height:1.25!important}
+.ex .ic{width:38px!important;height:38px!important;border-radius:12px!important}
+.ex .ic svg{width:22px!important;height:22px!important}
+.pick{width:24px!important;height:24px!important;min-height:24px!important;font-size:12px!important}
 @media (prefers-reduced-motion:reduce){.breath .ball{transition:none}.mini-breath{animation:none}}
 </style>
 </head>
