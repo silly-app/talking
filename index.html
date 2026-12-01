@@ -445,6 +445,19 @@ body.onhome .top{display:none}
 .breath .ball{background:radial-gradient(circle at 35% 30%,#fff1d6,#ffb45c 45%,#f57f1c)!important;box-shadow:0 14px 34px rgba(245,127,28,.35)!important}
 .wrap{z-index:1}
 @media (prefers-reduced-motion:reduce){.breath .ball{transition:none}.mini-breath{animation:none}}
+
+/* dark mode fixes for light-only gradients */
+@media (prefers-color-scheme: dark){
+  .exhead .tip,.mtog,.toggle{background:linear-gradient(160deg,#1f4a3e,#183c32)!important;color:#f3ece2!important}
+  .exhead .tip b,.mtog,.toggle{color:#bfe3cf!important}
+  .ex .ic,.exhead .ic.big{background:linear-gradient(160deg,#25503f,#1c4034)!important;color:#bfe3cf!important}
+  .wkblock .day.today:not(.on) .dot::after{background:#163630!important}
+  .wkblock .day .dot{box-shadow:none}
+  .rb,.ab{color:#bfe3cf!important}
+  .exw .ex,.stage,.exhead,.abar,.dbox,.swap,.tabs button,.ctrl button:not(.again),.swlist button,.dbox .feel button,.bar{box-shadow:0 6px 16px rgba(0,0,0,.35)!important}
+  .ctrl button:not(.again),.swap{color:#f3ece2!important}
+  .how summary,.tip b{color:#bfe3cf!important}
+}
 </style>
 </head>
 <body>
