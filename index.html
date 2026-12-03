@@ -451,6 +451,15 @@ body.onhome .top{display:none}
 @media (prefers-color-scheme: dark){.cele{background:linear-gradient(160deg,#3a2a16,#2c2010);color:#ffd9b0}.cele b{color:#ffb45c}}
 @keyframes pop{0%{transform:scale(.9);opacity:0}100%{transform:none;opacity:1}}
 .tipnav{position:absolute!important;left:0;right:0;bottom:2px!important}
+
+.wkblock .day .dot{border:0;padding:0;width:100%;font-family:inherit;cursor:pointer}
+.wkblock .day .dot:disabled{cursor:default}
+.daylist{display:grid;gap:6px;text-align:start;max-height:55vh;overflow:auto}
+.dl{display:flex;align-items:center;gap:8px;background:var(--chip);border-radius:14px;padding:8px 12px}
+.dl .n{color:var(--coral);font-weight:800;width:24px}.dl .nm{flex:1;font-size:15px}
+.dl .fl{font-size:13px;font-weight:700;padding:2px 10px;border-radius:999px;background:var(--card)}
+.dl .fl.easy{color:#2f7a64}.dl .fl.ok{color:#c45f10}.dl .fl.hard{color:#b3412a}
+.dl .tm{font-size:12px;color:var(--soft)}
 @media (prefers-reduced-motion:reduce){.breath .ball{transition:none}.mini-breath{animation:none}}
 
 /* dark mode fixes for light-only gradients */
@@ -572,7 +581,7 @@ function home(){
   <header class="hero"><h1>מדברים בנחת</h1><svg class="heroart" viewBox="0 0 220 120" aria-hidden="true"><defs><radialGradient id="sun" cx=".5" cy=".6" r=".6"><stop offset="0" stop-color="#ffd27a"/><stop offset="1" stop-color="#f59a3a"/></radialGradient><linearGradient id="hl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9d8bd"/><stop offset="1" stop-color="#e9f1e3" stop-opacity="0"/></linearGradient><linearGradient id="hl2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fbf95"/><stop offset="1" stop-color="#dfeedd" stop-opacity="0"/></linearGradient></defs><circle cx="128" cy="78" r="30" fill="url(#sun)" opacity=".9"/><path d="M40 120C70 70 110 62 150 82S205 96 220 92V120z" fill="url(#hl)"/><path d="M0 120C30 92 70 80 110 96S170 112 220 108V120z" fill="url(#hl2)" opacity=".8"/><g><path d="M6 112C30 80 52 48 88 16" stroke="#4f7a3a" stroke-width="2.2" fill="none"/><g fill="#5f8f44"><path d="M22 92c-12-16-10-32 2-40 6 16 4 30-2 40z"/><path d="M40 68c-6-18 0-32 14-38 4 16-2 30-14 38z"/><path d="M60 44c-2-16 6-28 20-32 0 16-8 26-20 32z"/></g><g fill="#7eaa57"><path d="M26 96c18-6 34-2 42 10-16 4-32 0-42-10z"/><path d="M44 72c18-8 34-4 44 8-16 6-32 2-44-8z"/><path d="M66 48c16-8 30-6 38 4-14 6-28 4-38-4z"/></g></g></svg></header>
   <section class="wkblock">
     <h2 class="wk"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="var(--coral)" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>השבוע שלי</h2>
-    <div class="week">${days.map(d=>{const n=(S.log[dkey(d)]||[]).length;return `<div class="day ${n?"on":""} ${dkey(d)===nowK?"today":""} ${dkey(d)>nowK?"future":""}"><div class="dot">${names[d.getDay()]}</div></div>`}).join("")}</div>
+    <div class="week">${days.map(d=>{const n=(S.log[dkey(d)]||[]).length;return `<div class="day ${n?"on":""} ${dkey(d)===nowK?"today":""} ${dkey(d)>nowK?"future":""}"><button class="dot" data-day="${dkey(d)}" ${dkey(d)>nowK?"disabled":""} aria-label="מה עשיתי ביום ${names[d.getDay()]}">${names[d.getDay()]}</button></div>`}).join("")}</div>
     ${t.length?`${doneN>=4?`<div class="cele"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M12 2l2.6 6.2L21 9l-4.9 4.3L17.6 20 12 16.7 6.4 20l1.5-6.7L3 9l6.4-.8z" fill="url(#cg)"/><defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffcf6b"/><stop offset="1" stop-color="#f5862a"/></linearGradient></defs></svg><div><b>כל הכבוד!</b> ${doneN} תרגילים היום</div></div>`:""}${doneN>=4?"":''}<ul class="tips log" ${doneN>=4?"hidden":""}>${t.map(x=>{const ex=EX.find(y=>y.id===x.ex);return `<li><button class="lrow" data-open="${ex.id}"><span>${ex.id} · ${ex.short}</span><span class="lfeel">${FEEL[x.feel]||""} ‹</span></button></li>`}).join("")}</ul>`:""}
   </section>
   <div class="tipdeck" aria-roledescription="קרוסלה" aria-label="דגשים חשובים">
@@ -675,6 +684,7 @@ const H=ev=>{
   if(b.dataset.hidetip){const tx=ALLTIPS()[+b.dataset.hidetip][1];S.hid=[...(S.hid||[]),tx];save();const y=scrollY;render();scrollTo(0,y);toast("הדגש הוסתר. אפשר להחזיר אותו בכל זמן.");return}
   if(b.id==="hideCur"){const c=document.querySelectorAll(".tipcard")[tipIdx];const h=c&&c.querySelector(".hidetip");if(h)h.click();return}
   if(b.id==="restoreTips"){S.hid=[];save();const y=scrollY;render();scrollTo(0,y);toast("כל הדגשים חזרו");return}
+  if(b.dataset.day){showDay(b.dataset.day);return}
   if(b.id==="randSel"){const ids=EX.map(x=>x.id);for(let i=ids.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ids[i],ids[j]]=[ids[j],ids[i]]}S.sel=ids.slice(0,4);save();const y=scrollY;render();scrollTo(0,y);toast("נבחרו 4 תרגילים. אפשר להתחיל.");return}
   if(b.id==="clearSel"){S.sel=[];save();render();return}
   if(b.id==="start"&&!S.sel.length){toast("סמן בעיגול 3–4 תרגילים, ואז מתחילים.");document.querySelector(".grid").scrollIntoView({behavior:"smooth",block:"start"});return}
@@ -728,6 +738,12 @@ $("#dlg").addEventListener("click",e=>{const b=e.target.closest("button");if(e.t
   if(x==="unmark"){const a=today();for(let k=a.length-1;k>=0;k--)if(a[k].ex===view.id){S.dels=[...(S.dels||[]),a[k].t];a.splice(k,1)}if(!a.length)delete S.log[dkey()];save();render();toast("הסימון נמחק")}});
 
 
+
+function showDay(k){const a=S.log[k]||[];const d=new Date(k+"T12:00:00");
+  const lbl=k===dkey()?"היום":["יום ראשון","יום שני","יום שלישי","יום רביעי","יום חמישי","יום שישי","שבת"][d.getDay()]+" "+d.getDate()+"."+(d.getMonth()+1);
+  const cnt={easy:0,ok:0,hard:0};a.forEach(x=>cnt[x.feel]=(cnt[x.feel]||0)+1);
+  $("#dbox").innerHTML=`<h2 id="dlgT">${lbl}</h2>${a.length?`<p class="soft" style="margin:4px 0 10px">${new Set(a.map(x=>x.ex)).size} תרגילים · ${Object.entries(FEEL).filter(([f])=>cnt[f]).map(([f,l])=>l+" "+cnt[f]).join(" · ")}</p><div class="daylist">${a.map(x=>{const ex=EX.find(y=>y.id===x.ex);const tm=new Date(x.t);return `<div class="dl"><span class="n">${String(ex.id).padStart(2,"0")}</span><span class="nm">${ex.title}</span><span class="fl ${x.feel}">${FEEL[x.feel]||""}</span><span class="tm">${String(tm.getHours()).padStart(2,"0")}:${String(tm.getMinutes()).padStart(2,"0")}</span></div>`}).join("")}</div>`:`<p class="soft" style="margin:8px 0 4px">לא תרגלת ביום הזה. וזה בסדר, לא צריך כל יום.</p>`}<button class="dlink" data-dx="back">סגירה</button>`;
+  $("#dlg").classList.add("show")}
 function celebrate(){const n=new Set(today().map(x=>x.ex)).size;if(n<4||S.cele===dkey())return;S.cele=dkey();save();
   if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
   const c=document.createElement("canvas");c.style.cssText="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:40";document.body.appendChild(c);
