@@ -51,6 +51,7 @@ button:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
 .tipdots{display:flex;gap:6px}.tipdots i{width:8px;height:8px;border-radius:8px;background:var(--line);transition:width .2s}
 .tipdots i.on{width:22px;background:var(--coral)}
 .exw{position:relative;display:grid}
+.newb{display:inline-block;margin-inline-start:6px;padding:1px 8px;border-radius:999px;background:#b8560a;color:#fff;font-size:11px;font-weight:700;line-height:1.6;vertical-align:middle}
 .pick{position:absolute;top:8px;inset-inline-end:58px;width:28px;height:28px;min-height:28px;border-radius:50%;border:2px solid var(--line);background:var(--card);color:#fff;font-weight:700;font-size:14px;padding:0}
 .pick::after{content:"";position:absolute;inset:-9px}
 .pick[aria-pressed=true]{background:var(--coral);border-color:var(--coral)}
@@ -531,7 +532,19 @@ const EX=[
  {id:8,title:"תרגול שיחה טבעית",short:"שיחה",kind:"talk",
   steps:["בחר שאלה אחת היום.","ענה עליה בשניים או שלושה משפטים, בקול."],
   tip:"נסה לעצור בין משפטים ולקחת נשימה במידת הצורך.",
-  qs:["מה עשית היום?","מה אתה מתכנן לעשות מחר?","מה אתה אוהב לעשות בזמן הפנוי?","איזה אוכל אתה הכי אוהב?","איזה סרט או סדרה אתה אוהב?","עם מי דיברת היום?","מה היה הדבר הכי טוב שקרה לך היום?","לאן היית רוצה לטייל?","איזה זיכרון מצחיק יש לך מהילדות?","על איזה נושא אתה אוהב לדבר?"]}
+  qs:["מה עשית היום?","מה אתה מתכנן לעשות מחר?","מה אתה אוהב לעשות בזמן הפנוי?","איזה אוכל אתה הכי אוהב?","איזה סרט או סדרה אתה אוהב?","עם מי דיברת היום?","מה היה הדבר הכי טוב שקרה לך היום?","לאן היית רוצה לטייל?","איזה זיכרון מצחיק יש לך מהילדות?","על איזה נושא אתה אוהב לדבר?"]},
+ {id:9,title:"מילים עם צירופי עיצורים",short:"צירופי עיצורים",isNew:true,
+  steps:["קרא כל מילה בקול, בקצב איטי.","שים לב לשני העיצורים שבהתחלה – כל אחד מהם נשמע.","אחר כך אמור את המילה שוב, בצורה רציפה."],
+  tip:"לא ממהרים במעבר בין העיצורים. אם קשה, אפשר להאט עוד קצת.",
+  parts:[{name:"מילים",reps:2,items:["פְּרִי","בְּרָכָה","גְּלִידָה","שְׁמוֹנֶה","קְרִיאָה","תְּמוּנָה","סְפָרִים","כְּתִיבָה","זְמַן","שְׁלוֹם","דְּבַשׁ","טְרַקְטוֹר"]}]},
+ {id:10,title:"קריאת קטע קצר",short:"קטע קצר",breathCue:true,isNew:true,
+  steps:["קרא כל קטע בקול, בקצב נוח.","הקו המפריד ( / ) מסמן מקום לעצור ולקחת נשימה.","אחרי הקטע אפשר לנוח רגע לפני הבא."],
+  tip:"עוצרים בכל קו מפריד ונושמים. עדיף לאט וברור מאשר מהר.",
+  parts:[{name:"קטעים",reps:1,items:["הבוקר קמתי מוקדם. / שתיתי כוס קפה / והסתכלתי מהחלון.","בצהריים יצאתי לטיול קצר. / מזג האוויר היה נעים / והיה כיף ללכת.","אחר הצהריים דיברתי עם חבר. / סיפרתי לו על היום שלי / והוא הקשיב.","בערב אני אוהב לנוח. / לפעמים אני קורא ספר / ולפעמים רואה סרט."]}]},
+ {id:11,title:"שאלה או קביעה",short:"אינטונציה",isNew:true,
+  steps:["אמור כל משפט פעמיים: פעם כקביעה ופעם כשאלה.","בשאלה, הקול עולה מעט בסוף המשפט.","בקביעה, הקול יורד ונרגע בסוף."],
+  tip:"השינוי קטן ועדין – אין צורך להגזים או להרים את הקול.",
+  parts:[{name:"משפטים",reps:2,items:["אתה בא מחר. / אתה בא מחר?","הקפה חם. / הקפה חם?","אנחנו יוצאים עכשיו. / אנחנו יוצאים עכשיו?","זה הספר שלך. / זה הספר שלך?","היא התקשרה. / היא התקשרה?","יש לנו זמן. / יש לנו זמן?"]}]}
 ];
 const ICON={
 1:'<path d="M12 19c-3-2-4.5-5-3.5-9 2 1 3.5 3 3.5 6"/><path d="M12 19c3-2 4.5-5 3.5-9-2 1-3.5 3-3.5 6"/><path d="M12 19c-1.5-3-1.5-7 0-11 1.5 4 1.5 8 0 11z"/><path d="M12 19c-4 0-7-2-8.5-5 2.5-.5 5 .5 6.5 2.5M12 19c4 0 7-2 8.5-5-2.5-.5-5 .5-6.5 2.5"/>',
@@ -541,7 +554,10 @@ const ICON={
 5:'<path d="M12 4 3 8.5l9 4.5 9-4.5z"/><path d="m3 12.5 9 4.5 9-4.5M3 16.5l9 4.5 9-4.5"/>',
 6:'<path d="M5 18c0-5 1-8 4.5-10M5 18a2.5 2.5 0 1 0 0-.1M13 18c0-5 1-8 4.5-10M13 18a2.5 2.5 0 1 0 0-.1"/><circle cx="7" cy="16" r="2.5" fill="currentColor"/><circle cx="15" cy="16" r="2.5" fill="currentColor"/>',
 7:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6"/>',
-8:'<path d="M3 5h12v8H8l-3 2.5V13H3z"/><path d="M18 9h3v8h-2v2.5L16 17h-5v-2"/>'};
+8:'<path d="M3 5h12v8H8l-3 2.5V13H3z"/><path d="M18 9h3v8h-2v2.5L16 17h-5v-2"/>',
+9:'<path d="M5 6v12M10 6v12M5 12h5"/><path d="M14 10c3-2 5 0 5 2s-2 4-5 2M14 18h6"/>',
+10:'<path d="M4 5.5c3-1 5.5-.5 8 1 2.5-1.5 5-2 8-1V19c-3-1-5.5-.5-8 1-2.5-1.5-5-2-8-1z"/><path d="M12 6.5V20"/>',
+11:'<path d="M3 17c3 0 4-6 7-6s4 4 7 4"/><path d="M15 6.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.7M17.5 13.5h.01" stroke-width="1.8"/>'};
 const HILLS=`<svg class="hills" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="hf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9cfa5"/><stop offset="1" stop-color="#6fa775"/></linearGradient></defs><path d="M0 34C60 14 120 18 190 32S320 44 400 22V60H0z" fill="#d9ead0"/><path d="M0 48C80 30 160 36 240 46S350 50 400 40V60H0z" fill="url(#hf)"/></svg>`;
 const WAVES=`<svg class="foot" viewBox="0 0 400 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30C70 5 140 10 210 30S340 50 400 20V70H0z" fill="#2f6b53" opacity=".35"/><path d="M0 50C80 25 170 35 250 48S360 52 400 38V70H0z" fill="#14463b"/></svg>`;
 const ALLTIPS=()=>[["חשוב לזכור","המטרה היא לא לדבר מהר יותר או להתאמץ יותר, אלא לדבר בצורה ברורה, נוחה ויעילה ככל האפשר."],...TIPS.map(t=>["",t])];
@@ -566,6 +582,7 @@ function merge(r){if(!r||!r.log)return;if(r.hid&&!S.hid)S.hid=r.hid;S.dels=[...n
 
 const today=()=>S.log[dkey()]||[];
 const doneToday=id=>today().some(x=>x.ex===id);
+const everDone=id=>Object.values(S.log).some(a=>a.some(x=>x.ex===id));
 let view={name:"home"},session=null;
 function toast(m){const t=$("#toast");t.textContent=m;t.style.display="block";clearTimeout(t._t);t._t=setTimeout(()=>t.style.display="none",3200)}
 
@@ -599,7 +616,7 @@ function home(){
   </div>
   <section>
     
-    <div class="grid">${EX.map(x=>`<div class="exw"><button class="ex" data-open="${x.id}"><span class="n">${String(x.id).padStart(2,"0")}</span><span class="t">${x.title}</span><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${ICON[x.id]}</svg></span><span class="chev" aria-hidden="true">‹</span>${doneToday(x.id)?`<span class="done" aria-label="בוצע היום">✓</span>`:""}</button><button class="pick" data-sel="${x.id}" aria-pressed="${S.sel.includes(x.id)}" aria-label="בחירת תרגיל ${x.id} לרצף">${S.sel.includes(x.id)?S.sel.indexOf(x.id)+1:""}</button></div>`).join("")}</div>
+    <div class="grid">${EX.map(x=>`<div class="exw"><button class="ex" data-open="${x.id}"><span class="n">${String(x.id).padStart(2,"0")}</span><span class="t">${x.title}${x.isNew&&!everDone(x.id)?`<span class="newb">חדש</span>`:""}</span><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${ICON[x.id]}</svg></span><span class="chev" aria-hidden="true">‹</span>${doneToday(x.id)?`<span class="done" aria-label="בוצע היום">✓</span>`:""}</button><button class="pick" data-sel="${x.id}" aria-pressed="${S.sel.includes(x.id)}" aria-label="בחירת תרגיל ${x.id} לרצף">${S.sel.includes(x.id)?S.sel.indexOf(x.id)+1:""}</button></div>`).join("")}</div>
   </section>
   ${HILLS}
 `}
