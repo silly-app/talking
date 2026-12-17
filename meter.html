@@ -73,14 +73,14 @@ body::after{display:none}
 <div class="wrap">
   <a class="back" href="./" style="margin:0 0 4px;text-align:start;position:relative;z-index:2">→ חזרה למדברים בנחת</a>
   <header class="hero"><h1>מד קול</h1><svg class="heroart" viewBox="0 0 220 120" aria-hidden="true"><defs><radialGradient id="sun" cx=".5" cy=".6" r=".6"><stop offset="0" stop-color="#ffd27a"/><stop offset="1" stop-color="#f59a3a"/></radialGradient><linearGradient id="hl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9d8bd"/><stop offset="1" stop-color="#e9f1e3" stop-opacity="0"/></linearGradient><linearGradient id="hl2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fbf95"/><stop offset="1" stop-color="#dfeedd" stop-opacity="0"/></linearGradient></defs><circle cx="128" cy="78" r="30" fill="url(#sun)" opacity=".9"/><path d="M40 120C70 70 110 62 150 82S205 96 220 92V120z" fill="url(#hl)"/><path d="M0 120C30 92 70 80 110 96S170 112 220 108V120z" fill="url(#hl2)" opacity=".8"/><g><path d="M6 112C30 80 52 48 88 16" stroke="#4f7a3a" stroke-width="2.2" fill="none"/><g fill="#5f8f44"><path d="M22 92c-12-16-10-32 2-40 6 16 4 30-2 40z"/><path d="M40 68c-6-18 0-32 14-38 4 16-2 30-14 38z"/><path d="M60 44c-2-16 6-28 20-32 0 16-8 26-20 32z"/></g><g fill="#7eaa57"><path d="M26 96c18-6 34-2 42 10-16 4-32 0-42-10z"/><path d="M44 72c18-8 34-4 44 8-16 6-32 2-44-8z"/><path d="M66 48c16-8 30-6 38 4-14 6-28 4-38-4z"/></g></g></svg></header>
-  <p class="sub">רואים את עוצמת הקול בזמן שמדברים. המטרה: קול נוח, בלי להתאמץ.</p>
+  <p class="sub">המטרה: קול יציב, שלא יורד מתחת לקו היעד.</p>
 
   <section class="card">
     <div class="gauge">
       <svg viewBox="0 0 300 170" aria-hidden="true">
         <path d="M30 150A120 120 0 0 1 270 150" fill="none" stroke="var(--chip)" stroke-width="22" stroke-linecap="round"/>
         <path id="zoneArc" d="" fill="none" stroke="var(--mint)" stroke-width="22"/>
-        <path id="hiArc" d="" fill="none" stroke="var(--orange)" stroke-width="22" opacity=".35"/>
+        <path id="loArc" d="" fill="none" stroke="var(--orange)" stroke-width="22" opacity=".35"/><path id="hiArc" d="" fill="none" stroke="var(--mint)" stroke-width="22" opacity=".55"/><g id="tgt"></g>
         <g id="ticks"></g>
         <line id="needle" x1="150" y1="150" x2="150" y2="44" stroke="var(--green)" stroke-width="5" stroke-linecap="round" style="transition:transform .12s linear;transform-origin:150px 150px;transform:rotate(-90deg)"/>
         <circle cx="150" cy="150" r="9" fill="var(--green)"/>
@@ -102,14 +102,15 @@ body::after{display:none}
   <section class="card">
     <div class="trace"><canvas id="cv"></canvas></div>
     <div class="stats">
-      <div class="stat"><b id="sIn">--</b><span>בטווח הנוח</span></div>
+      <div class="stat"><b id="sIn">--</b><span>ביעד או מעליו</span></div>
       <div class="stat"><b id="sAvg">--</b><span>ממוצע בדיבור</span></div>
-      <div class="stat"><b id="sMax">--</b><span>הכי חזק</span></div>
+      <div class="stat"><b id="sMax">--</b><span>חלש מדי</span></div>
     </div>
     <div class="row">
       <button id="calBtn">כיול לפי הקול שלי</button>
       <button id="resetBtn">איפוס נתונים</button>
-      <button id="vibBtn" aria-pressed="false">רטט כשהקול עולה</button>
+      <button id="vibBtn" aria-pressed="false">רטט כשהקול חלש</button>
+      <button id="tDown">יעד −1</button><button id="tUp">יעד +1</button>
     </div>
     <p class="note" id="zoneTxt"></p>
     <p class="note">המספרים בקירוב: מיקרופון של טלפון לא מכויל כמו מכשיר מקצועי. כדאי להחזיק את הטלפון באותו מרחק מהפה בכל פעם, בערך 30 ס״מ.</p>
@@ -129,18 +130,20 @@ const pt=(db,r)=>{const a=(ang(db)-90)*Math.PI/180;return [150+r*Math.cos(a),150
 const arc=(a,b,r)=>{const[x1,y1]=pt(a,r),[x2,y2]=pt(b,r);return `M${x1.toFixed(1)} ${y1.toFixed(1)}A${r} ${r} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)}`};
 function drawDial(){
   $("#zoneArc").setAttribute("d",arc(C.zone[0],C.zone[1],120));
+  $("#loArc").setAttribute("d",arc(MIN,C.zone[0],120));
   $("#hiArc").setAttribute("d",arc(C.zone[1],MAX,120));
+  {const[x1,y1]=pt(C.zone[0],104),[x2,y2]=pt(C.zone[0],138),[lx,ly]=pt(C.zone[0],152);$("#tgt").innerHTML=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#14463b" stroke-width="5" stroke-linecap="round"/><text x="${lx}" y="${ly+4}" font-size="13" font-weight="800" text-anchor="middle" fill="#14463b" font-family="Heebo">יעד</text>`}
   let t="";for(let d=MIN;d<=MAX;d+=10){const[x1,y1]=pt(d,98),[x2,y2]=pt(d,88),[tx,ty]=pt(d,74);
     t+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--soft)" stroke-width="2"/><text x="${tx}" y="${ty+4}" font-size="11" text-anchor="middle" fill="var(--soft)" font-family="Heebo">${d}</text>`}
   $("#ticks").innerHTML=t;
-  $("#zoneTxt").textContent=`הטווח הנוח שלך: ${C.zone[0]}–${C.zone[1]} dB (האזור הירוק בשעון).`;
+  $("#zoneTxt").textContent=`היעד שלך: לפחות ${C.zone[0]} dB (הקו הירוק). מתחת לקו זה האזור הכתום, קול חלש מדי.`;
   $("#vibBtn").setAttribute("aria-pressed",C.vib)}
 drawDial();
 
-let ctx=null,an=null,stream=null,buf=null,raf=0,running=false,sm=0,hist=[],cal=null,hiSince=0,lastVib=0;
-let st={n:0,sum:0,inZ:0,max:0};
-function reset(){st={n:0,sum:0,inZ:0,max:0};showStats()}
-function showStats(){$("#sIn").textContent=st.n?Math.round(100*st.inZ/st.n)+"%":"--";$("#sAvg").textContent=st.n?Math.round(st.sum/st.n):"--";$("#sMax").textContent=st.n?Math.round(st.max):"--"}
+let ctx=null,an=null,stream=null,buf=null,raf=0,running=false,sm=0,hist=[],cal=null,hiSince=0,loSince=0,nf=0,lastVib=0;
+let st={n:0,sum:0,inZ:0,lo:0};
+function reset(){st={n:0,sum:0,inZ:0,lo:0};showStats()}
+function showStats(){$("#sIn").textContent=st.n?Math.round(100*st.inZ/st.n)+"%":"--";$("#sAvg").textContent=st.n?Math.round(st.sum/st.n):"--";$("#sMax").textContent=st.n?Math.round(100*st.lo/st.n)+"%":"--"}
 
 async function start(){
   $("#err").style.display="none";
@@ -167,10 +170,12 @@ function loop(t){
   sm=sm?sm+(db-sm)*(db>sm?.35:.12):db;
   const now=performance.now();
   hist.push(sm);if(hist.length>360)hist.shift();
-  const speaking=sm>C.zone[0]-8;
-  if(speaking&&!cal){st.n++;st.sum+=sm;if(sm>st.max)st.max=sm;if(sm>=C.zone[0]&&sm<=C.zone[1])st.inZ++}
+  if(!nf||sm<nf)nf=sm;else nf+=(sm-nf)*.002;
+  const speaking=sm>nf+9&&sm>MIN+6;
+  if(speaking&&!cal){st.n++;st.sum+=sm;if(sm>=C.zone[0])st.inZ++;else st.lo++}
   if(cal){if(speaking)cal.vals.push(sm);const p=Math.min(1,(now-cal.t0)/5000);$("#calBar").style.width=p*100+"%";
     if(p>=1)finishCal()}
+  if(speaking&&sm<C.zone[0]){if(!loSince)loSince=now}else loSince=0;
   if(sm>C.zone[1]){if(!hiSince)hiSince=now}else hiSince=0;
   if(now-lastUi<100)return;lastUi=now;
   $("#needle").style.transform=`rotate(${ang(sm)}deg)`;
@@ -178,10 +183,11 @@ function loop(t){
   const m=$("#msg");
   if(cal){m.className="msg lo";m.textContent="מקשיב לקול הנוח שלך…"}
   else if(!speaking){m.className="msg lo";m.textContent="שקט. אפשר להתחיל לדבר"}
-  else if(hiSince&&now-hiSince>800){m.className="msg hi";m.textContent="הקול עלה. אפשר להנמיך, אין צורך להתאמץ";
-    if(C.vib&&now-lastVib>3000&&navigator.vibrate){navigator.vibrate(120);lastVib=now}}
-  else if(sm>=C.zone[0]){m.className="msg ok";m.textContent="קול נוח. ככה בדיוק"}
-  else{m.className="msg lo";m.textContent="קול שקט"}
+  else if(loSince&&now-loSince>700){m.className="msg hi";m.textContent="חלש מדי. עוד קצת קול, עד הקו";
+    if(C.vib&&now-lastVib>2500&&navigator.vibrate){navigator.vibrate(120);lastVib=now}}
+  else if(sm>=C.zone[0]&&!(hiSince&&now-hiSince>800)){m.className="msg ok";m.textContent="ביעד. שמור על הקול הזה"}
+  else if(sm>=C.zone[0]){m.className="msg ok";m.textContent="קול חזק, זה בסדר"}
+  else{m.className="msg lo";m.textContent="עוד קצת…"}
   drawTrace();if(!cal)showStats()}
 
 const cv=$("#cv");
@@ -190,7 +196,10 @@ function drawTrace(){
   if(cv.width!==W*dpr){cv.width=W*dpr;cv.height=H*dpr}
   const g=cv.getContext("2d");g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
   const y=d=>H-(d-MIN)/(MAX-MIN)*H;
-  g.fillStyle="rgba(47,122,100,.18)";g.fillRect(0,y(C.zone[1]),W,y(C.zone[0])-y(C.zone[1]));
+  g.fillStyle="rgba(242,135,44,.12)";g.fillRect(0,y(C.zone[0]),W,H-y(C.zone[0]));
+  g.fillStyle="rgba(47,122,100,.16)";g.fillRect(0,y(C.zone[1]),W,y(C.zone[0])-y(C.zone[1]));
+  g.setLineDash([6,5]);g.strokeStyle="#14463b";g.lineWidth=2;g.beginPath();g.moveTo(0,y(C.zone[0]));g.lineTo(W,y(C.zone[0]));g.stroke();g.setLineDash([]);
+  g.fillStyle="#14463b";g.font="bold 11px Heebo";g.textAlign="left";g.fillText("יעד",4,y(C.zone[0])-4);
   g.strokeStyle="#f2872c";g.lineWidth=2.5;g.lineJoin="round";g.beginPath();
   hist.forEach((d,i)=>{const x=W-(hist.length-1-i)*(W/360);i?g.lineTo(x,y(d)):g.moveTo(x,y(d))});g.stroke();
   g.fillStyle="#8a948f";g.font="11px Heebo";g.direction="rtl";g.textAlign="right";g.fillText("10 השניות האחרונות",W-4,12)}
@@ -199,12 +208,14 @@ function startCal(){if(!running){$("#msg").textContent="קודם מתחילים 
   cal={t0:performance.now(),vals:[]};$("#calBox").classList.add("show");$("#calBar").style.width="0";$("#calTxt").textContent="5 שניות…";$("#calBox").scrollIntoView({behavior:"smooth",block:"center"})}
 function finishCal(){const v=cal.vals.sort((a,b)=>a-b);cal=null;
   if(v.length<40){$("#calTxt").textContent="לא שמעתי מספיק דיבור. נסה שוב וקצת יותר קרוב לטלפון.";setTimeout(()=>$("#calBox").classList.remove("show"),2600);return}
-  const med=v[Math.floor(v.length/2)];C.zone=[Math.round(med-6),Math.round(med+6)];saveC();drawDial();reset();
-  $("#calTxt").textContent=`מעולה. הטווח הנוח שלך עכשיו ${C.zone[0]}–${C.zone[1]} dB.`;setTimeout(()=>$("#calBox").classList.remove("show"),2600)}
+  const med=v[Math.floor(v.length/2)];C.zone=[Math.round(med-4),Math.round(med+8)];saveC();drawDial();reset();
+  $("#calTxt").textContent=`מעולה. היעד שלך עכשיו: לפחות ${C.zone[0]} dB.`;setTimeout(()=>$("#calBox").classList.remove("show"),2600)}
 
 $("#goBtn").onclick=()=>running?stop():start();
 $("#calBtn").onclick=startCal;
 $("#resetBtn").onclick=()=>{reset();hist=[];drawTrace()};
+$("#tDown").onclick=()=>{C.zone=[C.zone[0]-1,C.zone[1]-1];saveC();drawDial()};
+$("#tUp").onclick=()=>{C.zone=[C.zone[0]+1,C.zone[1]+1];saveC();drawDial()};
 $("#vibBtn").onclick=()=>{C.vib=!C.vib;saveC();drawDial()};
 new ResizeObserver(()=>drawTrace()).observe(cv);
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&running)stop()});

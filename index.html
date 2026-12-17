@@ -265,9 +265,11 @@ body::after{width:110px;height:80px;top:58px}
 .mtog{display:inline-flex;align-items:center;gap:6px;margin-top:8px;min-height:34px;padding:0 14px;border-radius:999px;background:var(--tile);color:var(--green);font-size:14px;font-weight:500}
 .mtog[aria-pressed=true]{background:var(--green);color:#fff}
 .mm{display:flex;align-items:center;gap:10px;margin-top:8px}
-.mmbar{position:relative;flex:1;height:14px;border-radius:14px;background:var(--chip);overflow:visible}
-.mmzone{position:absolute;top:0;bottom:0;background:rgba(47,122,100,.35);border-radius:14px}
-.mmdot{position:absolute;top:50%;width:22px;height:22px;margin-right:-11px;transform:translateY(-50%);border-radius:50%;background:var(--grad);box-shadow:0 2px 8px rgba(245,137,46,.45);transition:right .1s linear;right:0}
+.mmbar{direction:ltr;position:relative;flex:1;height:14px;border-radius:14px;background:var(--chip);overflow:visible}
+.mmzone{position:absolute;top:0;bottom:0;background:rgba(47,122,100,.35);border-radius:0 14px 14px 0}
+.mmlow{position:absolute;top:0;bottom:0;left:0;background:rgba(242,135,44,.25);border-radius:14px 0 0 14px}
+.mmtgt{position:absolute;top:-5px;bottom:-5px;width:4px;margin-left:-2px;background:#14463b;border-radius:2px}
+.mmdot{position:absolute;top:50%;width:22px;height:22px;margin-left:-11px;transform:translateY(-50%);border-radius:50%;background:var(--grad);box-shadow:0 2px 8px rgba(245,137,46,.45);transition:left .1s linear;left:0}
 .mmdot.ok{background:var(--green);box-shadow:0 2px 8px rgba(20,70,59,.4)}
 #mmNum{font-size:15px;white-space:nowrap;min-width:52px;text-align:left}
 .mmmsg{margin:4px 0 0;font-size:14px;font-weight:500;min-height:20px}.mmmsg.ok{color:var(--green)}.mmmsg.hi{color:var(--coral)}.mmmsg.lo{color:var(--soft)}
@@ -658,7 +660,7 @@ function exView(){
     </div>`}
   return `${sbar}<section class="card exhead"><div class="eh"><div><p class="exnum">${String(ex.id).padStart(2,"0")}</p><h1>${ex.title}</h1></div><span class="ic big"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${ICON[ex.id]}</svg></span></div>
     ${ex.kind!=="breath"?`<button class="mtog" id="meterTog" aria-pressed="${M.on}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>${M.on?"מד קול פועל · כיבוי":"הפעל מד קול"}</button>
-    ${M.on?`<div class="mm"><div class="mmbar"><i class="mmzone" style="right:${mpct(MC().zone[0])}%;width:${mpct(MC().zone[1])-mpct(MC().zone[0])}%"></i><i class="mmdot" id="mmDot"></i></div><b id="mmNum" dir="ltr">--</b></div><p class="mmmsg" id="mmMsg">מקשיב…</p>`:""}`:""}
+    ${M.on?`<div class="mm"><div class="mmbar"><i class="mmlow" style="width:${mpct(MC().zone[0])}%"></i><i class="mmzone" style="left:${mpct(MC().zone[0])}%;width:${100-mpct(MC().zone[0])}%"></i><i class="mmtgt" style="left:${mpct(MC().zone[0])}%"></i><i class="mmdot" id="mmDot"></i></div><b id="mmNum" dir="ltr">--</b></div><p class="mmmsg" id="mmMsg">מקשיב…</p>`:""}`:""}
     <div class="tip"><b>הדגש:</b> ${ex.tip}</div>
     <details class="how"><summary>איך עושים? (${ex.steps.length} שלבים)</summary><ol class="steps">${ex.steps.map(s=>`<li>${s}</li>`).join("")}</ol></details></section>
     ${body}
@@ -824,11 +826,12 @@ function meterLoop(){if(!M.on)return;M.raf=requestAnimationFrame(meterLoop);
   M.an.getFloatTimeDomainData(M.buf);let s=0;for(let i=0;i<M.buf.length;i++)s+=M.buf[i]*M.buf[i];
   const db=Math.max(MMIN,Math.min(MMAX,20*Math.log10(Math.sqrt(s/M.buf.length)+1e-9)+M.cfg.offset));
   M.sm=M.sm?M.sm+(db-M.sm)*(db>M.sm?.35:.12):db;const now=performance.now();const z=M.cfg.zone;
-  if(M.sm>z[1]){if(!M.hi)M.hi=now}else M.hi=0;
+  if(!M.nf||M.sm<M.nf)M.nf=M.sm;else M.nf+=(M.sm-M.nf)*.002;const spk=M.sm>M.nf+9&&M.sm>MMIN+6;
+  if(spk&&M.sm<z[0]){if(!M.hi)M.hi=now}else M.hi=0;
   if(now-M.last<100)return;M.last=now;
-  const dot=$("#mmDot");if(!dot)return;dot.style.right=mpct(M.sm)+"%";$("#mmNum").textContent=Math.round(M.sm)+" dB";
+  const dot=$("#mmDot");if(!dot)return;dot.style.left=mpct(M.sm)+"%";$("#mmNum").textContent=Math.round(M.sm)+" dB";
   const m=$("#mmMsg");let c="lo",t="שקט. אפשר לדבר";
-  if(M.sm>=z[0]-8){if(M.hi&&now-M.hi>800){c="hi";t="הקול עלה. אפשר להנמיך, בלי להתאמץ"}else if(M.sm>=z[0]){c="ok";t="קול נוח. ככה בדיוק"}else{c="lo";t="קול שקט"}}
+  if(spk){if(M.sm>=z[0]){c="ok";t="ביעד. שמור על הקול הזה"}else if(M.hi&&now-M.hi>700){c="hi";t="חלש מדי. עוד קצת קול, עד הקו"}else{c="lo";t="עוד קצת…"}}
   m.className="mmmsg "+c;m.textContent=t;dot.className="mmdot "+c}
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&M.on){meterStop();if(view.name==="ex")render()}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeDlg()});
