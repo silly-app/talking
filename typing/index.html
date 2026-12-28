@@ -103,6 +103,12 @@ return`<h2 style="margin-top:14px">מה התפספס</h2><table><tr><th>רצית
 function addReport(log){const letters=[...new Set(log.flatMap(([w,g])=>[w,g]).filter(c=>ROWS.join('').includes(c)&&c.length===1))];const missed=[...new Set(log.map(x=>x[0]).filter(c=>c!==' '))].slice(0,4);
 app.insertAdjacentHTML('beforeend',report(log)+(missed.length?`<div class="row"><button class="main" id="focus">לתרגל בדיוק את זה: ${missed.join(' ')}</button></div>`:''));
 if(missed.length)$('focus').onclick=()=>real(missed)}
+function repeats(){const all=S.errs||[],head='<h2 style="margin-top:14px">טעויות שחוזרות</h2>';
+if(!all.length)return head+'<p>עוד אין טעויות שמורות.</p>';
+const by={};all.forEach(([w,g])=>{const o=by[w]=by[w]||{n:0,g:{}};o.n++;o.g[g]=(o.g[g]||0)+1});
+const top=Object.entries(by).filter(x=>x[1].n>=3).sort((a,b)=>b[1].n-a[1].n).slice(0,5),sp=by[' ']?by[' '].n:0;
+const rows=top.map(([w,o])=>`<tr><td>${nm(w)}</td><td>${o.n}</td><td>${nm(Object.entries(o.g).sort((a,b)=>b[1]-a[1])[0][0]).replace(/[<>&]/g,'')}</td></tr>`).join('');
+return head+(rows?`<table><tr><th>רצית</th><th>פספוסים</th><th>לרוב הקשת</th></tr>${rows}</table>`:'<p>אין עדיין אות שחזרה 3 פעמים או יותר.</p>')+`<p style="margin-top:8px">רווח: ${sp} מתוך ${all.length} הטעויות האחרונות.</p>`}
 function speed(cpm,p,old){let h=`<h2 style="margin-top:14px">מהירות: ${cpm} אותיות בדקה</h2>`;
 if(!old.length)return h+'<p>זו המדידה הראשונה ביד הזו. מהסבב הבא תהיה השוואה.</p>';
 const avg=k=>Math.round(old.reduce((a,x)=>a+x[k],0)/old.length),s=avg('cpm'),d=avg('score'),last=old[old.length-1].cpm;
@@ -118,10 +124,10 @@ $('target').innerHTML=[...want()].map((c,j)=>`<span class="${j<i?'d':j===i?'c':'
 function next(){if(++n>=items.length){const p=len?Math.round(len/(len+errs)*100):0;
 if(!len)return home();const cpm=ms?Math.round(len/ms*60000):0,old=S.hist.filter(h=>h.ex==='סמסונג'&&h.cpm&&h.hand===S.hand).slice(-5);
 record('סמסונג',p,`${p}% דיוק, ${cpm} בדקה, ${Math.round(ms/1000)} שניות`);Object.assign(S.hist[S.hist.length-1],{cpm});save();
-result('המקלדת של סמסונג',`${p}% דיוק`,`טעויות: ${errs}.`,()=>real(focus));$('again').parentNode.insertAdjacentHTML('beforebegin',speed(cpm,p,old));$('target').insertAdjacentHTML('afterend',`<p style="margin-top:10px;font-size:24px;font-weight:700">זמן: ${Math.round(ms/1000)} שניות</p>`);return addReport(log)}
+result('המקלדת של סמסונג',`${p}% דיוק`,`טעויות: ${errs}.`,()=>real(focus));$('again').parentNode.insertAdjacentHTML('beforebegin',speed(cpm,p,old));$('target').insertAdjacentHTML('afterend',`<p style="margin-top:10px;font-size:24px;font-weight:700">זמן: ${Math.round(ms/1000)} שניות</p>`);addReport(log);return app.insertAdjacentHTML('beforeend',repeats())}
 t.value=prev='';t0=0;draw()}
 t.oninput=()=>{if(!t0)t0=performance.now();let v=t.value;const i=same(v),was=same(prev);
-if(i<v.length&&v.length>=prev.length&&(prev.length===was||i<was)){errs++;const c=want()[i];if(c){log.push([c,v[i],want()[i+1],n]);if(c!==' '){S.miss[c]=(S.miss[c]||0)+1;save()}}wrongFx();t.value=v=want().slice(0,i)}
+if(i<v.length&&v.length>=prev.length&&(prev.length===was||i<was)){errs++;const c=want()[i];if(c){log.push([c,v[i],want()[i+1],n]);S.errs=[...(S.errs||[]),[c,v[i]]].slice(-200);save();if(c!==' '){S.miss[c]=(S.miss[c]||0)+1;save()}}wrongFx();t.value=v=want().slice(0,i)}
 prev=v;draw();if(v.trim()===want()){len+=want().length;ms+=performance.now()-t0;t.oninput=null;chime();buzz(80);later(()=>{t.oninput=handler;next()},500)}};
 const handler=t.oninput;$('skip').onclick=()=>{t.oninput=handler;next();t.focus()};draw();t.focus()}
 function write(){
@@ -236,7 +242,7 @@ round();
 
 function prog(){
 const rows=S.hist.slice(-30).reverse().map(h=>`<tr><td>${new Date(h.t).toLocaleDateString('he-IL',{day:'numeric',month:'numeric'})}</td><td>${h.ex}</td><td>${h.hand}</td><td>${h.text}</td></tr>`).join('');
-screen(head('ההתקדמות שלי')+(rows?`<table><tr><th>תאריך</th><th>תרגיל</th><th>יד</th><th>תוצאה</th></tr>${rows}</table>`:'<p>עוד אין תוצאות.</p>')+`<p class="mute" style="margin-top:10px">הנתונים נשמרים רק בדפדפן הזה.</p>`);
+screen(head('ההתקדמות שלי')+(rows?`<table><tr><th>תאריך</th><th>תרגיל</th><th>יד</th><th>תוצאה</th></tr>${rows}</table>`:'<p>עוד אין תוצאות.</p>')+repeats()+`<p class="mute" style="margin-top:10px">הנתונים נשמרים רק בדפדפן הזה.</p>`);
 }
 home();
 </script>
