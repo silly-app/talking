@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ידיים בתרגול</title>
+<meta name="robots" content="noindex">
+<style>
+:root{--bg:#f4f6f5;--card:#fff;--ink:#16211e;--mute:#5b6b66;--line:#d5ddda;--acc:#0f766e;--on:#fff;--bad:#b42318;--good:#15803d}
+@media(prefers-color-scheme:dark){:root{--bg:#101514;--card:#1b2321;--ink:#eef4f2;--mute:#9fb0ab;--line:#33403d;--acc:#2dd4bf;--on:#06201c;--bad:#ff8a7a;--good:#6ee7a0}}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--ink);font:18px/1.45 system-ui,sans-serif;max-width:640px;margin:auto;padding:12px;-webkit-user-select:none;user-select:none}
+h1{font-size:24px}h2{font-size:21px}
+button,select{font:inherit;color:inherit;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px;min-height:52px}
+button.main{background:var(--acc);color:var(--on);border-color:var(--acc);font-weight:700}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}.row>*{flex:1}
+.card{display:block;width:100%;text-align:start;margin-top:10px}.card small{display:block;color:var(--mute)}
+.mute{color:var(--mute)}
+#target{font-size:34px;background:var(--card);border-radius:14px;padding:12px;margin-top:10px;min-height:76px;text-align:center}
+#target .d{color:var(--good)}#target .c{background:var(--acc);color:var(--on);border-radius:6px;padding:0 6px}
+#kb{direction:ltr;margin:12px -8px 0;touch-action:none}
+.kr{display:flex;justify-content:center;gap:3px;margin-bottom:6px}
+.k{flex:1;max-width:58px;height:var(--kh,62px);display:flex;align-items:center;justify-content:center;background:var(--card);border:1px solid var(--line);border-radius:8px;font-size:25px}
+.k.sp{max-width:none;flex:0 0 70%}.k.h{background:var(--acc);color:var(--on)}
+.blind .k{color:transparent}
+.big .kr{gap:8px;margin-bottom:8px;padding:0 8px}.big .k{max-width:none;font-size:32px;height:min(var(--kh,62px),7vh)}.big .k.sp{flex:0 0 60%}.big .k[data-c="del"]{flex:1}
+#bub{position:fixed;display:none;width:84px;height:84px;border-radius:50%;background:var(--acc);color:var(--on);font-size:52px;font-weight:700;align-items:center;justify-content:center;pointer-events:none;z-index:9}
+.k.dis{opacity:.22}
+textarea{width:100%;height:80px;margin-top:10px;font:inherit;font-size:26px;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:14px;padding:10px;resize:none}
+canvas{display:block;width:100%;height:58vh;background:var(--card);border:2px solid var(--line);border-radius:16px;margin-top:10px;touch-action:none}
+#msg{min-height:56px;margin-top:8px;font-weight:600}
+table{width:100%;border-collapse:collapse;margin-top:8px;font-size:16px}td,th{border-bottom:1px solid var(--line);padding:6px;text-align:start}
+input[type=range]{width:100%;accent-color:var(--acc)}
+label.t{display:flex;gap:10px;align-items:center;margin-top:10px}label.t input{width:26px;height:26px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const app=document.getElementById('app');
+let S={hist:[],miss:{},hand:'ימין',kh:62,blind:false,say:false,hold:0,level:0,draft:'',big:true};
+try{Object.assign(S,JSON.parse(localStorage.getItem('hands-v1'))||{})}catch(e){}
+const save=()=>{try{localStorage.setItem('hands-v1',JSON.stringify(S))}catch(e){}};
+let ac,timers=[],tone=null;
+function audio(){try{ac=ac||new AudioContext();ac.resume()}catch(e){}}
+function beep(f=660,d=.12){audio();if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.value=.15;o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}
+function chime(){audio();if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime;o.frequency.value=523;g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(.03,n+.03);g.gain.exponentialRampToValueAtTime(.001,n+.25);o.connect(g).connect(ac.destination);o.start();o.stop(n+.26)}
+function hum(on){audio();if(!ac)return;if(on&&!tone){tone=ac.createOscillator();const g=ac.createGain();g.gain.value=.08;tone.frequency.value=440;tone.connect(g).connect(ac.destination);tone.start()}else if(!on&&tone){tone.stop();tone=null}}
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+function speak(t){try{const u=new SpeechSynthesisUtterance(t);u.lang='he-IL';speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+const wrongFx=()=>{buzz([400,100,400]);beep(200,.25)};
+const later=(f,ms)=>timers.push(setTimeout(f,ms));
+function screen(html){timers.forEach(clearTimeout);timers=[];hum(false);app.innerHTML=html;scrollTo(0,0);const b=document.getElementById('back');if(b)b.onclick=home}
+const $=i=>document.getElementById(i);
+const head=t=>`<div class="row"><button id="back" style="flex:0 0 auto">חזרה</button><h2>${t}</h2></div>`;
+function record(ex,score,text){S.hist.push({t:Date.now(),ex,hand:S.hand,score,text});S.hist=S.hist.slice(-200);save()}
+
+function home(){
+screen(`<h1>ידיים בתרגול</h1><p class="mute">כמה דקות תרגול ביום.</p>
+<div class="row">${['ימין','שמאל','שתי ידיים'].map(h=>`<button data-h="${h}" class="${S.hand===h?'main':''}">${h}</button>`).join('')}</div>
+<button class="card main" data-go="real">תרגול במקלדת של סמסונג<small style="color:inherit">מקלידים כרגיל, והטעויות מסומנות</small></button>
+<button class="card" id="vt">בדיקת רטט<small>אמורים להרגיש שתי רעידות</small></button>
+<button class="card" data-go="prog">ההתקדמות שלי</button>`);
+$('vt').onclick=()=>buzz([400,100,400]);
+app.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{S.hand=b.dataset.h;save();home()});
+app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{audio();({type:typeMenu,write,real:()=>real(),aim,dist,path,prog})[b.dataset.go]()});
+}
+
+const ROWS=['קראטוןםפ','שדגכעיחלךף','זסבהנמצתץ'];
+const LEVELS=['כחיעלךג','כחיעלךגדשף','כחיעלךגדשףראוט','כחיעלךגדשףראוטקןםפ','כחיעלךגדשףראוטקןםפהנמבצ',ROWS.join('')];
+const BIG=['קראט','וןםפ','שדגכע','יחלךף','זסבה','נמצתץ'];
+const kbHTML=(cls,extra,on)=>`<div id="kb" class="${cls}${S.big?' big':''}" style="--kh:${S.kh}px">${(S.big?BIG:ROWS).map(r=>`<div class="kr">${[...r].map(c=>`<div class="k${on&&!on.includes(c)?' dis':''}" data-c="${c}">${c}</div>`).join('')}</div>`).join('')}<div class="kr"><div class="k sp" data-c=" " style="flex-basis:${extra?55:70}%">רווח</div>${extra?'<div class="k" data-c="del">⌫</div>':''}</div></div><div id="bub" aria-live="polite"></div>`;
+function bindKB(onKey){const kb=$('kb'),bub=$('bub');let cur=null,id=null,t0=0,last='',lastT=0;
+const at=e=>{const el=document.elementFromPoint(e.clientX,e.clientY);return el&&el.closest('.k')};
+const hi=(k,e)=>{if(cur)cur.classList.remove('h');cur=k;if(!k){bub.style.display='none';return}k.classList.add('h');const c=k.dataset.c;bub.textContent=c===' '?'␣':c==='del'?'⌫':c;bub.style.display='flex';bub.style.left=Math.min(innerWidth-88,Math.max(4,e.clientX-42))+'px';bub.style.top=Math.max(4,e.clientY-150)+'px'};
+kb.onpointerdown=e=>{if(id!==null)return;id=e.pointerId;t0=performance.now();kb.setPointerCapture(id);hi(at(e),e)};
+kb.onpointermove=e=>{if(e.pointerId===id)hi(at(e),e)};
+kb.onpointercancel=()=>{id=null;hi(null)};
+kb.onpointerup=e=>{if(e.pointerId!==id)return;id=null;const k=at(e);hi(null);if(!k)return;const now=performance.now(),c=k.dataset.c;
+if(now-t0<S.hold)return;if(c===last&&now-lastT<150)return;last=c;lastT=now;onKey(c)}}
+const opts=()=>`<p style="margin-top:12px">גודל המקלדת</p><div class="row">${[[true,'מקשים גדולים'],[false,'רגילה']].map(([v,n])=>`<button data-big="${v}" class="${S.big===v?'main':''}">${n}</button>`).join('')}</div><p style="margin-top:12px">גובה המקשים</p><input type="range" id="kh" min="48" max="84" value="${S.kh}">
+<p style="margin-top:12px">להתעלם מנגיעות בטעות (כמה זמן להחזיק)</p><div class="row">${[[0,'כבוי'],[120,'קצר'],[300,'ארוך']].map(([v,n])=>`<button data-hold="${v}" class="${S.hold===v?'main':''}">${n}</button>`).join('')}</div>
+<div class="row"><button id="vib">בדיקת רטט</button></div>`;
+function bindOpts(){app.querySelectorAll('[data-big]').forEach(b=>b.onclick=()=>{S.big=b.dataset.big==='true';save();app.querySelectorAll('[data-big]').forEach(x=>x.classList.toggle('main',x===b))});$('kh').oninput=e=>{S.kh=+e.target.value;save()};$('vib').onclick=()=>wrongFx();
+app.querySelectorAll('[data-hold]').forEach(b=>b.onclick=()=>{S.hold=+b.dataset.hold;save();app.querySelectorAll('[data-hold]').forEach(x=>x.classList.toggle('main',x===b))})}
+const nm=c=>c===' '?'רווח':c;
+const cell=c=>{for(let r=0;r<3;r++){const i=ROWS[r].indexOf(c);if(i>=0)return[r,i]}return c===' '?[3,4]:null};
+function kind(w,g,nxt){if(w===' ')return'space';if(g===nxt)return'skip';const a=cell(w),b=cell(g);if(!a||!b)return'other';if(g===' ')return'other';
+if(a[0]===b[0]&&Math.abs(a[1]-b[1])<=1)return'side';if(Math.abs(a[0]-b[0])===1&&Math.abs(a[1]-b[1])<=1)return'updown';return'other'}
+const TIPS={side:['נגעת באות סמוכה','לעקוב בעיניים אחרי האצבע עד המקש, ולא להסתכל על הטקסט בזמן ההקשה.'],
+updown:['נגעת בשורה מעל או מתחת','להניח את הטלפון על שולחן ואת שורש היד לידו, כדי שהיד תזוז מנקודה קבועה.'],
+skip:['דילגת על אות','להקיש אות, להרגיש או לשמוע את המשוב, ורק אז לעבור לבאה.'],
+space:['פספסת את הרווח','אחרי כל מילה לעצור, להסתכל על מקש הרווח ואז להקיש.'],
+other:['הקשת על אות רחוקה','להביט במקש לפני שהאצבע זזה, ולהניח את האמה על משענת.']};
+const DEEP=['להיעזר בעיניים: קודם מסתכלים על המקש, אחר כך מקישים.','אמות או שורש כף היד נתמכים, לא ידיים באוויר.','להפעיל במקלדת סמסונג צליל ורטט בהקשה, כדי לדעת שנגעת.','לנסות אצבע אחת ביד אחת מול שני אגודלים, ולראות איפה יש פחות טעויות.','סבבים קצרים, ולעצור כשהיד מתעייפת.'];
+function report(log){const deep=`<h2 style="margin-top:14px">עוד טיפים לדיוק</h2>${DEEP.map(x=>`<p style="margin-top:8px">• ${x}</p>`).join('')}`;
+if(!log.length)return'<h2 style="margin-top:14px">תובנות</h2><p>לא פספסת כלום בסבב הזה.</p>'+deep;
+const late=log.filter(x=>x[3]>=3).length,early=log.filter(x=>x[3]<2).length,tired=late>=3&&late>=2*early+1?'<p style="margin-top:8px"><b>היו יותר טעויות בסוף הסבב.</b> אולי היד התעייפה. לעשות הפסקה קצרה.</p>':'';
+const pairs={},kinds={};log.forEach(([w,g,x])=>{const k=nm(w)+'|'+nm(g);pairs[k]=(pairs[k]||0)+1;const t=kind(w,g,x);kinds[t]=(kinds[t]||0)+1});
+const top=Object.entries(pairs).sort((a,b)=>b[1]-a[1]).slice(0,5),main=Object.entries(kinds).sort((a,b)=>b[1]-a[1]).slice(0,2);
+return`<h2 style="margin-top:14px">מה התפספס</h2><table><tr><th>רצית</th><th>הקשת</th><th>פעמים</th></tr>${top.map(([k,n])=>{const[w,g]=k.split('|');return`<tr><td>${w}</td><td>${g.replace(/[<>&]/g,'')}</td><td>${n}</td></tr>`}).join('')}</table>
+<h2 style="margin-top:14px">איך לשפר</h2>${main.map(([t])=>`<p style="margin-top:8px"><b>${TIPS[t][0]}.</b> ${TIPS[t][1]}</p>`).join('')}${tired}${deep}`}
+function addReport(log){const letters=[...new Set(log.flatMap(([w,g])=>[w,g]).filter(c=>ROWS.join('').includes(c)&&c.length===1))];const missed=[...new Set(log.map(x=>x[0]).filter(c=>c!==' '))].slice(0,4);
+app.insertAdjacentHTML('beforeend',report(log)+(missed.length?`<div class="row"><button class="main" id="focus">לתרגל בדיוק את זה: ${missed.join(' ')}</button></div>`:''));
+if(missed.length)$('focus').onclick=()=>real(missed)}
+function real(focus){
+const hits=t=>[...t].filter(c=>focus.includes(c)).length/t.length;
+const items=focus?pick(pick(SENT,SENT.length).sort((a,b)=>hits(b)-hits(a)).slice(0,8),5):pick([...smart(2),...pick(SONGS,3)],5);let n=0,errs=0,len=0,prev='';const log=[];
+screen(head('המקלדת של סמסונג')+`<p class="mute">${(focus||weak()).length?'משפטים עם הרבה: '+(focus||weak()).join(' '):'אחרי הטעויות הראשונות, המשפטים יותאמו אליך.'}</p><div class="mute" id="count"></div><div id="target"></div><textarea id="in" dir="rtl" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="כאן מקלידים"></textarea><div id="msg" class="mute" style="min-height:0"></div><div class="row"><button id="skip">דלג</button></div>`);
+const t=$('in'),want=()=>items[n],same=v=>{let i=0;while(i<v.length&&v[i]===want()[i])i++;return i};
+function draw(){const i=same(t.value);$('count').textContent=`${n+1} מתוך ${items.length}`;
+$('target').innerHTML=[...want()].map((c,j)=>`<span class="${j<i?'d':j===i?'c':''}">${c===' '?(j===i?'␣':' '):c}</span>`).join('')}
+function next(){if(++n>=items.length){const p=len?Math.round(len/(len+errs)*100):0;
+if(!len)return home();record('סמסונג',p,p+'% דיוק');result('המקלדת של סמסונג',`${p}% דיוק`,`טעויות: ${errs}.`,()=>real(focus));return addReport(log)}
+t.value=prev='';draw()}
+t.oninput=()=>{let v=t.value;const i=same(v),was=same(prev);
+if(i<v.length&&v.length>=prev.length&&(prev.length===was||i<was)){errs++;const c=want()[i];if(c){log.push([c,v[i],want()[i+1],n]);if(c!==' '){S.miss[c]=(S.miss[c]||0)+1;save()}}wrongFx();t.value=v=want().slice(0,i)}
+prev=v;draw();if(v.trim()===want()){len+=want().length;t.oninput=null;chime();buzz(80);later(()=>{t.oninput=handler;next()},500)}};
+const handler=t.oninput;$('skip').onclick=()=>{t.oninput=handler;next();t.focus()};draw();t.focus()}
+function write(){
+screen(head('לכתוב הודעה')+`<textarea id="txt" readonly inputmode="none" aria-label="ההודעה שלי"></textarea><div class="row"><button class="main" id="copy">העתקה</button><button id="clr">ניקוי</button></div><div id="msg" class="mute" style="min-height:0"></div>${kbHTML('',true)}`);
+const t=$('txt'),show=()=>{t.value=S.draft;t.scrollTop=t.scrollHeight;save()};show();
+bindKB(c=>{S.draft=c==='del'?S.draft.slice(0,-1):S.draft+c;beep(880,.04);show()});
+let armed=false;$('clr').onclick=()=>{if(!armed&&S.draft){armed=true;$('clr').textContent='בטוח? לחץ שוב';return later(()=>{armed=false;$('clr').textContent='ניקוי'},2500)}armed=false;$('clr').textContent='ניקוי';S.draft='';show()};
+$('copy').onclick=()=>navigator.clipboard.writeText(S.draft).then(()=>$('msg').textContent='הועתק. אפשר להדביק בוואטסאפ').catch(()=>{t.select();$('msg').textContent='לא הצלחתי להעתיק. סמן את הטקסט והעתק'})}
+const WORDS='שלום בית מים לחם ספר כלב חתול ילדה אבא אמא יום לילה תודה בוקר ערב שמש ירח עץ פרח דלת חלון כיסא שולחן מפתח טלפון קפה תה חבר אהבה שיר גינה ים חוף דרך מחר היום אחרי לפני גדול קטן טוב יפה חם קר רץ הולך כותב קורא'.split(' ');
+const SONGS=['אל יתן למוט רגלך','הנה לא ינום ולא יישן','ישמחו השמים ותגל הארץ','שירו לו שיר חדש','היטיבו נגן בתרועה','באו לפניו ברננה','בערב ילין בכי','ולבקר רנה','הזורעים בדמעה ברנה יקצרו','אז ימלא שחוק פינו','על נהרות בבל','שם ישבנו גם בכינו','אם אשכחך ירושלים','תשכח ימיני','פתחו לי שערי צדק','כאיל תערג על אפיקי מים','משכני אחריך נרוצה','כשושנה בין החוחים','קומי לך רעיתי','השמיעיני את קולך','כי קולך ערב ומראך נאוה','אני ישנה ולבי ער','פתחי לי אחותי רעיתי','שובי שובי השולמית','לכה דודי נצא השדה','עזה כמות אהבה','ונהרות לא ישטפוה','עת ספוד ועת רקוד','דור הולך ודור בא','וזרח השמש ובא השמש','כל הנחלים הלכים אל הים','טובים השנים מן האחד','שלח לחמך על פני המים','ושאבתם מים בששון','לא ישא גוי אל גוי חרב','קול ששון וקול שמחה','אז ישיר משה','ישקני מנשיקות פיהו','עת לטעת ועת לעקור','הנה מה טוב ומה נעים','שבת אחים גם יחד','אני לדודי ודודי לי','כי הנה הסתו עבר','הגשם חלף הלך לו','הנצנים נראו בארץ','עת הזמיר הגיע','קול דודי הנה זה בא','שימני כחותם על לבך','מים רבים לא יוכלו','אשא עיני אל ההרים','מאין יבוא עזרי','הללוהו בנבל וכנור','לכל זמן ועת לכל חפץ','עת לבכות ועת לשחוק'];
+const MINE=['אני רוצה לשפר את ההקלדה','תסביר לי מה אתה מתכנן','צריך להביא אוכל לכלב','מתי השיעור מתחיל','בוא נקבע לשבוע הבא','היום ניגנתי בגיטרה','עשיתי מדיטציה בבוקר','יש הופעה בסוף השבוע','תעזור לי עם הסרטון','תוסיף רטט כשיש טעות','תראה לי איך זה נראה','זה עדיין בסיסי מדי','מה אפשר להוסיף עוד'];
+const SENT=[...MINE,'בוקר טוב','אני בדרך הביתה','מה נשמע היום','נדבר בערב','תודה רבה לך','אני אוהב אותך','מתי אתה מגיע','קניתי לחם וחלב','יום נעים לכולם','אחזור אליך מחר','אני יוצא עכשיו','נתראה מחר בבוקר','תתקשר אליי אחר כך','הגעתי בשלום','אפשר לדבר עוד מעט','שכחתי את המפתח','הילדה כבר ישנה','מה אתם עושים בשבת','אקנה חלב בדרך','היה לי יום טוב','תשלח לי את הכתובת','אני אאחר בעשר דקות','הכלב צריך לצאת','בוא נשתה קפה יחד','אני בבית כל הערב','מזג האוויר נעים היום','ראיתי את ההודעה שלך','צריך לקנות ירקות ופירות','נשיקות לכולם','איך היה בגן','אני צריך עזרה קטנה','נקבע ביום חמישי','החלון בחדר פתוח','שמעתי שיר יפה','תודה שחשבת עליי'];
+function smart(n){const score=t=>[...t].reduce((a,c)=>a+(S.miss[c]||0),0)/t.length;
+if(!Object.keys(S.miss).length)return pick(MINE,n);
+return pick(pick(SENT,SENT.length).sort((a,b)=>score(b)-score(a)).slice(0,n*3),n)}
+const pick=(a,n)=>[...a].sort(()=>Math.random()-.5).slice(0,n);
+const weak=()=>Object.entries(S.miss).sort((a,b)=>b[1]-a[1]).slice(0,4).map(x=>x[0]);
+function typeMenu(){
+const w=weak();
+screen(head('תרגול הקלדה')+`<p class="mute">האות נרשמת כשמרימים את האצבע, אז אפשר להחליק אל המקש הנכון. מהירות לא חשובה כרגע.</p>
+<button class="card main" data-m="level">אימון לדיוק, שלב ${S.level+1} מתוך ${LEVELS.length}<small style="color:inherit">עולים שלב רק עם 95% דיוק</small></button><button class="card" data-m="letters">אותיות בודדות</button><button class="card" data-m="words">מילים</button><button class="card" data-m="sent">משפטים קצרים</button>
+<button class="card" data-m="weak" ${w.length?'':'disabled'}>האותיות שקשות לי<small>${w.length?w.join(' '):'יופיע אחרי התרגול הראשון'}</small></button>
+<label class="t"><input type="checkbox" id="blind" ${S.blind?'checked':''}>להסתיר את האותיות במקלדת</label>
+<label class="t"><input type="checkbox" id="say" ${S.say?'checked':''}>להקריא את הטקסט</label>
+`+opts());
+$('blind').onchange=e=>{S.blind=e.target.checked;save()};$('say').onchange=e=>{S.say=e.target.checked;save()};bindOpts();
+app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>typing(b.dataset.m));
+}
+function typing(mode,focus){
+const all=ROWS.join('');let items;
+if(mode==='level'){const l=LEVELS[S.level];items=Array.from({length:8},()=>Array.from({length:3},()=>l[Math.random()*l.length|0]).join(''))}
+else if(mode==='letters')items=Array.from({length:12},()=>all[Math.random()*all.length|0]);
+else if(mode==='words')items=pick(WORDS,8);
+else if(mode==='sent')items=smart(4);
+else if(mode==='focus'){const good=pick(WORDS.filter(x=>focus.some(l=>x.includes(l))),5);items=[...focus.map(l=>l+l+l),...good]}
+else{const w=weak(),good=pick(WORDS.filter(x=>w.some(l=>x.includes(l))),5);items=[...w,...w,...good]}
+let n=0,i=0,ok=0,bad=0,wrong=false;const log=[];const start=Date.now();
+screen(head('הקלדה')+`<div class="mute" id="count"></div><div id="target"></div>${kbHTML(S.blind?'blind':'',false,mode==='level'?LEVELS[S.level]+' ':null)}`);
+function draw(){$('count').textContent=`${n+1} מתוך ${items.length}`;
+$('target').innerHTML=[...items[n]].map((c,j)=>`<span class="${j<i?'d':j===i?'c'+(wrong?' x':''):''}">${c===' '?(j===i?'␣':' '):c}</span>`).join('')}
+function next(){i=0;wrong=false;draw();if(S.say)speak(items[n])}
+let done=false;
+bindKB(got=>{if(done)return;const want=items[n][i];
+if(got===want){ok++;i++;wrong=false;beep(880,.05);if(S.miss[want]&&Math.random()<.34){S.miss[want]--;if(!S.miss[want])delete S.miss[want]}
+if(i>=items[n].length){n++;if(n>=items.length){done=true;return finish()}return next()}}
+else{bad++;wrong=true;wrongFx();log.push([want,got,items[n][i+1]]);if(want!==' ')S.miss[want]=(S.miss[want]||0)+1}
+draw()});
+function finish(){const p=Math.round(ok/(ok+bad)*100),sec=Math.round((Date.now()-start)/1000);
+let extra='';if(mode==='level'){if(p>=95&&S.level<LEVELS.length-1){S.level++;extra=` עלית לשלב ${S.level+1}!`}else if(p<95)extra=' לאט יותר, ונעלה שלב ב-95%.'}
+record('הקלדה',p,p+'% דיוק');result('הקלדה',`${p}% דיוק`,`${ok} אותיות נכונות, ${bad} טעויות, ${sec} שניות.${extra}`,()=>typing(mode,focus));addReport(log)}
+next();
+}
+function result(t,big,small,again){screen(head(t)+`<div id="target">${big}</div><p style="margin-top:10px">${small}</p><div class="row"><button class="main" id="again">עוד סבב</button></div>`);$('again').onclick=again}
+
+function stage(t,help){screen(head(t)+`<p class="mute">${help}</p><div id="msg" aria-live="polite"></div><canvas id="cv"></canvas>`);
+const c=$('cv'),r=c.getBoundingClientRect(),d=devicePixelRatio||1;c.width=r.width*d;c.height=r.height*d;const g=c.getContext('2d');g.scale(d,d);
+const col=v=>getComputedStyle(document.documentElement).getPropertyValue(v);
+return{c,g,w:r.width,h:r.height,clear(){g.clearRect(0,0,r.width,r.height)},
+dot(x,y,rad,v){g.beginPath();g.arc(x,y,rad,0,7);g.fillStyle=col(v);g.fill()},
+line(pts,wd,v){g.beginPath();pts.forEach((p,i)=>g[i?'lineTo':'moveTo'](p[0],p[1]));g.lineWidth=wd;g.lineCap=g.lineJoin='round';g.strokeStyle=col(v);g.stroke()},
+pos(e){const b=c.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]}}}
+const say=t=>{$('msg').textContent=t;speak(t)};
+const cm=px=>(px/63).toFixed(1);
+const rnd=(a,b)=>a+Math.random()*(b-a);
+
+function aim(){
+const s=stage('נגיעה בעיניים עצומות','אחרי הצפצוף עוצמים עיניים ונוגעים במקום של העיגול.');
+let n=0,sum=0,tx,ty,open=false;
+function round(){open=false;s.clear();tx=rnd(40,s.w-40);ty=rnd(40,s.h-40);s.dot(tx,ty,26,'--acc');say(`${n+1} מתוך 8. תסתכל על העיגול`);
+later(()=>{beep(880,.2);s.clear();open=true;say('עכשיו, בעיניים עצומות')},2800)}
+s.c.onpointerdown=e=>{if(!open)return;open=false;const[x,y]=s.pos(e),d=Math.hypot(x-tx,y-ty);sum+=d;n++;
+s.line([[tx,ty],[x,y]],3,'--mute');s.dot(tx,ty,26,'--acc');s.dot(x,y,12,'--bad');buzz(30);
+say(d<30?'בול':`מרחק של בערך ${cm(d)} ס"מ`);
+later(()=>{if(n<8)return round();const a=cm(sum/8);record('נגיעה',+a,a+' ס"מ סטייה');result('נגיעה',`${a} ס"מ`,'הסטייה הממוצעת, בקירוב. מספר קטן יותר פירושו דיוק טוב יותר.',aim)},2200)};
+round();
+}
+
+function dist(){
+const s=stage('שחזור תנועה','1. גוררים מהעיגול אל הקו. 2. בעיניים עצומות גוררים שוב את אותו מרחק.');
+let n=0,sum=0,len,step,y,x0,p0=null,end;
+function show(){s.clear();s.dot(x0,y,24,'--acc');if(step===1)s.line([[x0+len,y-40],[x0+len,y+40]],8,'--ink')}
+function round(){step=1;len=rnd(90,s.w-90);y=rnd(70,s.h-70);x0=36;show();say(`${n+1} מתוך 6. גרור מהעיגול עד הקו`)}
+s.c.onpointerdown=e=>{if(step>2)return;const p=s.pos(e);if(Math.hypot(p[0]-x0,p[1]-y)<55){p0=p;s.c.setPointerCapture(e.pointerId);beep(600,.08)}};
+s.c.onpointermove=e=>{if(!p0||step!==1)return;const p=s.pos(e);show();s.line([[x0,y],[p[0],y]],6,'--acc')};
+s.c.onpointercancel=()=>{p0=null};
+s.c.onpointerup=e=>{if(!p0)return;const d=s.pos(e)[0]-p0[0];p0=null;
+if(step===1){if(Math.abs(d-len)>35)return say('עוד פעם, עד הקו');
+step=3;buzz(40);s.clear();say('יפה. עכשיו תעצום עיניים');
+later(()=>{step=2;y=rnd(70,s.h-70);s.dot(x0,y,24,'--acc');beep(880,.2);say('גרור את אותו מרחק')},1500)}
+else if(step===2){step=3;const err=Math.abs(d-len);sum+=err;n++;s.clear();s.dot(x0,y,24,'--acc');s.line([[x0,y],[x0+d,y]],6,'--bad');s.line([[x0+len,y-40],[x0+len,y+40]],8,'--ink');
+say(err<20?'מדויק מאוד':`${d>len?'יותר מדי':'פחות מדי'}, בערך ${cm(err)} ס"מ`);
+later(()=>{if(n<6)return round();const a=cm(sum/6);record('שחזור',+a,a+' ס"מ סטייה');result('שחזור תנועה',`${a} ס"מ`,'הטעות הממוצעת במרחק, בקירוב.',dist)},2400)}};
+round();
+}
+
+function path(){
+const s=stage('מעקב אחרי שביל','מתחילים בעיגול וגוררים עד הסוף. צליל נשמע כשאתה על השביל. אפשר לנסות גם בעיניים עצומות.');
+let n=0,sum=0,pts,on=0,all=0,drawing=false,far=0,locked=false;
+function round(){const amp=s.w*[.18,.28,.36][n],waves=[1,1.5,2][n],flip=Math.random()<.5?1:-1;
+pts=Array.from({length:101},(_,i)=>{const t=i/100;return[s.w/2+flip*amp*Math.sin(t*Math.PI*waves),34+t*(s.h-68)]});
+on=all=far=0;drawing=locked=false;s.clear();s.line(pts,52,'--line');s.dot(...pts[0],24,'--acc');s.dot(...pts[100],14,'--ink');say(`שביל ${n+1} מתוך 3`)}
+function sample(p){let best=1e9,j=0;pts.forEach((q,i)=>{const d=Math.hypot(p[0]-q[0],p[1]-q[1]);if(d<best){best=d;j=i}});
+const inside=best<=30;all++;if(inside){on++;if(j<=far+15)far=Math.max(far,j)}hum(inside);if(inside&&all%8===0)buzz(25);s.dot(...p,5,inside?'--good':'--bad')}
+s.c.onpointerdown=e=>{if(locked)return;const p=s.pos(e);if(Math.hypot(p[0]-pts[0][0],p[1]-pts[0][1])<50){drawing=true;s.c.setPointerCapture(e.pointerId)}};
+s.c.onpointermove=e=>{if(!drawing)return;for(const ev of (e.getCoalescedEvents&&e.getCoalescedEvents().length?e.getCoalescedEvents():[e]))sample(s.pos(ev))};
+s.c.onpointerup=s.c.onpointercancel=()=>{if(!drawing)return;drawing=false;hum(false);
+if(far<90){say('לא הגעת לסוף. ננסה שוב');locked=true;return later(round,1500)}
+locked=true;const p=Math.round(on/all*100);sum+=p;n++;beep(1000,.25);say(`${p}% על השביל`);
+later(()=>{if(n<3)return round();const a=Math.round(sum/3);record('שביל',a,a+'% על השביל');result('מעקב אחרי שביל',`${a}%`,'כמה מהתנועה הייתה על השביל.',path)},2000)};
+round();
+}
+
+function prog(){
+const rows=S.hist.slice(-30).reverse().map(h=>`<tr><td>${new Date(h.t).toLocaleDateString('he-IL',{day:'numeric',month:'numeric'})}</td><td>${h.ex}</td><td>${h.hand}</td><td>${h.text}</td></tr>`).join('');
+screen(head('ההתקדמות שלי')+(rows?`<table><tr><th>תאריך</th><th>תרגיל</th><th>יד</th><th>תוצאה</th></tr>${rows}</table>`:'<p>עוד אין תוצאות.</p>')+`<p class="mute" style="margin-top:10px">הנתונים נשמרים רק בדפדפן הזה.</p>`);
+}
+home();
+</script>
+</body>
+</html>
