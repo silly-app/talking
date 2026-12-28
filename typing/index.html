@@ -103,19 +103,26 @@ return`<h2 style="margin-top:14px">מה התפספס</h2><table><tr><th>רצית
 function addReport(log){const letters=[...new Set(log.flatMap(([w,g])=>[w,g]).filter(c=>ROWS.join('').includes(c)&&c.length===1))];const missed=[...new Set(log.map(x=>x[0]).filter(c=>c!==' '))].slice(0,4);
 app.insertAdjacentHTML('beforeend',report(log)+(missed.length?`<div class="row"><button class="main" id="focus">לתרגל בדיוק את זה: ${missed.join(' ')}</button></div>`:''));
 if(missed.length)$('focus').onclick=()=>real(missed)}
+function speed(cpm,p,old){let h=`<h2 style="margin-top:14px">מהירות: ${cpm} אותיות בדקה</h2>`;
+if(!old.length)return h+'<p>זו המדידה הראשונה ביד הזו. מהסבב הבא תהיה השוואה.</p>';
+const avg=k=>Math.round(old.reduce((a,x)=>a+x[k],0)/old.length),s=avg('cpm'),d=avg('score'),last=old[old.length-1].cpm;
+const sp=cpm>s*1.05?'מהר יותר':cpm<s*.95?'לאט יותר':'בערך באותה מהירות',ac=p>d+1?'ומדויק יותר':p<d-1?'ופחות מדויק':'ובאותו דיוק בערך';
+return h+`<p>בסבב הקודם: ${last}. הממוצע בסבבים קודמים (עד 5): ${s}, בדיוק של ${d}%.</p><p style="margin-top:6px"><b>עכשיו: ${sp} ${ac}.</b></p>`}
 function real(focus){
 const hits=t=>[...t].filter(c=>focus.includes(c)).length/t.length;
-const items=focus?pick(pick(SENT,SENT.length).sort((a,b)=>hits(b)-hits(a)).slice(0,8),5):pick([...smart(2),...pick(SONGS,3)],5);let n=0,errs=0,len=0,prev='';const log=[];
+const items=focus?pick(pick(SENT,SENT.length).sort((a,b)=>hits(b)-hits(a)).slice(0,8),5):pick([...smart(2),...pick(SONGS,3)],5);let n=0,errs=0,len=0,prev='',t0=0,ms=0;const log=[];
 screen(head('המקלדת של סמסונג')+`<p class="mute">${(focus||weak()).length?'משפטים עם הרבה: '+(focus||weak()).join(' '):'אחרי הטעויות הראשונות, המשפטים יותאמו אליך.'}</p><div class="mute" id="count"></div><div id="target"></div><textarea id="in" dir="rtl" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="כאן מקלידים"></textarea><div id="msg" class="mute" style="min-height:0"></div><div class="row"><button id="skip">דלג</button></div>`);
 const t=$('in'),want=()=>items[n],same=v=>{let i=0;while(i<v.length&&v[i]===want()[i])i++;return i};
 function draw(){const i=same(t.value);$('count').textContent=`${n+1} מתוך ${items.length}`;
 $('target').innerHTML=[...want()].map((c,j)=>`<span class="${j<i?'d':j===i?'c':''}">${c===' '?(j===i?'␣':' '):c}</span>`).join('')}
 function next(){if(++n>=items.length){const p=len?Math.round(len/(len+errs)*100):0;
-if(!len)return home();record('סמסונג',p,p+'% דיוק');result('המקלדת של סמסונג',`${p}% דיוק`,`טעויות: ${errs}.`,()=>real(focus));return addReport(log)}
-t.value=prev='';draw()}
-t.oninput=()=>{let v=t.value;const i=same(v),was=same(prev);
+if(!len)return home();const cpm=ms?Math.round(len/ms*60000):0,old=S.hist.filter(h=>h.ex==='סמסונג'&&h.cpm&&h.hand===S.hand).slice(-5);
+record('סמסונג',p,`${p}% דיוק, ${cpm} בדקה`);Object.assign(S.hist[S.hist.length-1],{cpm});save();
+result('המקלדת של סמסונג',`${p}% דיוק`,`טעויות: ${errs}.`,()=>real(focus));$('again').parentNode.insertAdjacentHTML('beforebegin',speed(cpm,p,old));return addReport(log)}
+t.value=prev='';t0=0;draw()}
+t.oninput=()=>{if(!t0)t0=performance.now();let v=t.value;const i=same(v),was=same(prev);
 if(i<v.length&&v.length>=prev.length&&(prev.length===was||i<was)){errs++;const c=want()[i];if(c){log.push([c,v[i],want()[i+1],n]);if(c!==' '){S.miss[c]=(S.miss[c]||0)+1;save()}}wrongFx();t.value=v=want().slice(0,i)}
-prev=v;draw();if(v.trim()===want()){len+=want().length;t.oninput=null;chime();buzz(80);later(()=>{t.oninput=handler;next()},500)}};
+prev=v;draw();if(v.trim()===want()){len+=want().length;ms+=performance.now()-t0;t.oninput=null;chime();buzz(80);later(()=>{t.oninput=handler;next()},500)}};
 const handler=t.oninput;$('skip').onclick=()=>{t.oninput=handler;next();t.focus()};draw();t.focus()}
 function write(){
 screen(head('לכתוב הודעה')+`<textarea id="txt" readonly inputmode="none" aria-label="ההודעה שלי"></textarea><div class="row"><button class="main" id="copy">העתקה</button><button id="clr">ניקוי</button></div><div id="msg" class="mute" style="min-height:0"></div>${kbHTML('',true)}`);
