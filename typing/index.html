@@ -61,7 +61,7 @@ screen(`<h1>ידיים בתרגול</h1><p class="mute">כמה דקות תרגו
 <button class="card main" data-go="real">תרגול במקלדת של סמסונג<small style="color:inherit">מקלידים כרגיל, והטעויות מסומנות</small></button>
 <button class="card" id="vt">בדיקת רטט<small>אמורים להרגיש שתי רעידות</small></button>
 <button class="card" data-go="prog">ההתקדמות שלי</button>`);
-$('vt').onclick=()=>buzz([400,100,400]);
+$('vt').onclick=()=>{let r='הדפדפן לא תומך ברטט';try{if(navigator.vibrate)r=navigator.vibrate([400,100,400])?'הדפדפן שלח רטט. אם לא הרגשת, החסימה בהגדרות הטלפון':'הדפדפן חסם את הרטט'}catch(e){r='הדפדפן חסם את הרטט'}$('vt').querySelector('small').textContent=r};
 app.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{S.hand=b.dataset.h;save();home()});
 app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{audio();({type:typeMenu,write,real:()=>real(),aim,dist,path,prog})[b.dataset.go]()});
 }
