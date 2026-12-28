@@ -108,7 +108,8 @@ if(!all.length)return head+'<p>עוד אין טעויות שמורות.</p>';
 const by={};all.forEach(([w,g])=>{const o=by[w]=by[w]||{n:0,g:{}};o.n++;o.g[g]=(o.g[g]||0)+1});
 const top=Object.entries(by).filter(x=>x[1].n>=3).sort((a,b)=>b[1].n-a[1].n).slice(0,5),sp=by[' ']?by[' '].n:0;
 const rows=top.map(([w,o])=>`<tr><td>${nm(w)}</td><td>${o.n}</td><td>${nm(Object.entries(o.g).sort((a,b)=>b[1]-a[1])[0][0]).replace(/[<>&]/g,'')}</td></tr>`).join('');
-return head+(rows?`<table><tr><th>רצית</th><th>פספוסים</th><th>לרוב הקשת</th></tr>${rows}</table>`:'<p>אין עדיין אות שחזרה 3 פעמים או יותר.</p>')+`<p style="margin-top:8px">רווח: ${sp} מתוך ${all.length} הטעויות האחרונות.</p>`}
+const sum=top.length?`הכי הרבה חוזר: ${nm(top[0][0])} (${top[0][1].n} פעמים).`:'עדיין אין טעות שחוזרת.';
+return head+`<p style="margin-bottom:8px"><b>בסיכום: ${sum}</b></p>`+(rows?`<table><tr><th>רצית</th><th>פספוסים</th><th>לרוב הקשת</th></tr>${rows}</table>`:'<p>אין עדיין אות שחזרה 3 פעמים או יותר.</p>')+`<p style="margin-top:8px">רווח: ${sp} מתוך ${all.length} הטעויות האחרונות.</p>`}
 function speed(cpm,p,old){let h=`<h2 style="margin-top:14px">מהירות: ${cpm} אותיות בדקה</h2>`;
 if(!old.length)return h+'<p>זו המדידה הראשונה ביד הזו. מהסבב הבא תהיה השוואה.</p>';
 const avg=k=>Math.round(old.reduce((a,x)=>a+x[k],0)/old.length),s=avg('cpm'),d=avg('score'),last=old[old.length-1].cpm;
