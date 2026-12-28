@@ -117,8 +117,8 @@ function draw(){const i=same(t.value);$('count').textContent=`${n+1} מתוך ${
 $('target').innerHTML=[...want()].map((c,j)=>`<span class="${j<i?'d':j===i?'c':''}">${c===' '?(j===i?'␣':' '):c}</span>`).join('')}
 function next(){if(++n>=items.length){const p=len?Math.round(len/(len+errs)*100):0;
 if(!len)return home();const cpm=ms?Math.round(len/ms*60000):0,old=S.hist.filter(h=>h.ex==='סמסונג'&&h.cpm&&h.hand===S.hand).slice(-5);
-record('סמסונג',p,`${p}% דיוק, ${cpm} בדקה`);Object.assign(S.hist[S.hist.length-1],{cpm});save();
-result('המקלדת של סמסונג',`${p}% דיוק`,`טעויות: ${errs}.`,()=>real(focus));$('again').parentNode.insertAdjacentHTML('beforebegin',speed(cpm,p,old));return addReport(log)}
+record('סמסונג',p,`${p}% דיוק, ${cpm} בדקה, ${Math.round(ms/1000)} שניות`);Object.assign(S.hist[S.hist.length-1],{cpm});save();
+result('המקלדת של סמסונג',`${p}% דיוק`,`טעויות: ${errs}.`,()=>real(focus));$('again').parentNode.insertAdjacentHTML('beforebegin',speed(cpm,p,old));$('target').insertAdjacentHTML('afterend',`<p style="margin-top:10px;font-size:24px;font-weight:700">זמן: ${Math.round(ms/1000)} שניות</p>`);return addReport(log)}
 t.value=prev='';t0=0;draw()}
 t.oninput=()=>{if(!t0)t0=performance.now();let v=t.value;const i=same(v),was=same(prev);
 if(i<v.length&&v.length>=prev.length&&(prev.length===was||i<was)){errs++;const c=want()[i];if(c){log.push([c,v[i],want()[i+1],n]);if(c!==' '){S.miss[c]=(S.miss[c]||0)+1;save()}}wrongFx();t.value=v=want().slice(0,i)}
