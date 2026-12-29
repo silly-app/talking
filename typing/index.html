@@ -87,19 +87,23 @@ const nm=c=>c===' '?'רווח':c;
 const cell=c=>{for(let r=0;r<3;r++){const i=ROWS[r].indexOf(c);if(i>=0)return[r,i]}return c===' '?[3,4]:null};
 function kind(w,g,nxt){if(w===' ')return'space';if(g===nxt)return'skip';const a=cell(w),b=cell(g);if(!a||!b)return'other';if(g===' ')return'other';
 if(a[0]===b[0]&&Math.abs(a[1]-b[1])<=1)return'side';if(Math.abs(a[0]-b[0])===1&&Math.abs(a[1]-b[1])<=1)return'updown';return'other'}
-const TIPS={side:['נגעת באות סמוכה','לעקוב בעיניים אחרי האצבע עד המקש, ולא להסתכל על הטקסט בזמן ההקשה.'],
-updown:['נגעת בשורה מעל או מתחת','להניח את הטלפון על שולחן ואת שורש היד לידו, כדי שהיד תזוז מנקודה קבועה.'],
-skip:['דילגת על אות','להקיש אות, להרגיש או לשמוע את המשוב, ורק אז לעבור לבאה.'],
-space:['פספסת את הרווח','אחרי כל מילה לעצור, להסתכל על מקש הרווח ואז להקיש.'],
-other:['הקשת על אות רחוקה','להביט במקש לפני שהאצבע זזה, ולהניח את האמה על משענת.']};
-const DEEP=['להיעזר בעיניים: קודם מסתכלים על המקש, אחר כך מקישים.','אמות או שורש כף היד נתמכים, לא ידיים באוויר.','להפעיל במקלדת סמסונג צליל ורטט בהקשה, כדי לדעת שנגעת.','לנסות אצבע אחת ביד אחת מול שני אגודלים, ולראות איפה יש פחות טעויות.','סבבים קצרים, ולעצור כשהיד מתעייפת.'];
-function report(log){const deep=`<h2 style="margin-top:14px">עוד טיפים לדיוק</h2>${DEEP.map(x=>`<p style="margin-top:8px">• ${x}</p>`).join('')}`;
-if(!log.length)return'<h2 style="margin-top:14px">תובנות</h2><p>לא פספסת כלום בסבב הזה.</p>'+deep;
-const late=log.filter(x=>x[3]>=3).length,early=log.filter(x=>x[3]<2).length,tired=late>=3&&late>=2*early+1?'<p style="margin-top:8px"><b>היו יותר טעויות בסוף הסבב.</b> אולי היד התעייפה. לעשות הפסקה קצרה.</p>':'';
-const pairs={},kinds={};log.forEach(([w,g,x])=>{const k=nm(w)+'|'+nm(g);pairs[k]=(pairs[k]||0)+1;const t=kind(w,g,x);kinds[t]=(kinds[t]||0)+1});
-const top=Object.entries(pairs).sort((a,b)=>b[1]-a[1]).slice(0,5),main=Object.entries(kinds).sort((a,b)=>b[1]-a[1]).slice(0,2);
-return`<h2 style="margin-top:14px">מה התפספס</h2><table><tr><th>רצית</th><th>הקשת</th><th>פעמים</th></tr>${top.map(([k,n])=>{const[w,g]=k.split('|');return`<tr><td>${w}</td><td>${g.replace(/[<>&]/g,'')}</td><td>${n}</td></tr>`}).join('')}</table>
-<h2 style="margin-top:14px">איך לשפר</h2>${main.map(([t])=>`<p style="margin-top:8px"><b>${TIPS[t][0]}.</b> ${TIPS[t][1]}</p>`).join('')}${tired}${deep}`}
+const DEEP=['להסתכל על המקש לפני שהאצבע זזה.','להניח את הטלפון על שולחן ואת שורש היד לידו.','להפעיל במקלדת סמסונג צליל ורטט בהקשה, כדי לדעת שנגעת.','לנסות סבב באצבע אחת, ולהשוות לסבב בשני אגודלים.','להרים את האצבע עד הסוף בין אות לאות.','לומר בלב את האות ואז להקיש.','לנער את הידיים בעדינות ולנוח חצי דקה לפני הסבב הבא.'];
+function advice([w,g,x]){const t=kind(w,g,x),a=cell(w),b=cell(g),q=c=>c===' '?'הרווח':`„${c}”`;
+if(t==='skip')return`דילגת על ${q(w)} והקשת ישר ${q(g)}. במילים עם הרצף ${nm(w)} ואז ${nm(g)}, להקיש לאט, אות אות.`;
+if(w===' ')return b&&b[0]<3?`במקום רווח הקשת ${q(g)}, שנמצאת מעליו. לכוון את האגודל נמוך יותר, לתחתית מקש הרווח.`:`במקום רווח הקשת ${q(g)}. לעצור בסוף המילה ולהסתכל על הרווח.`;
+if(!a||!b||b[0]>2)return`במקום ${q(w)} הקשת ${q(g)}. לעצור לרגע לפני ${q(w)} ולמצוא אותה בעיניים.`;
+const dir=[];if(a[0]===b[0])dir.push(b[1]>a[1]?'שמאלה':'ימינה');else dir.push(b[0]<a[0]?'נמוך יותר':'גבוה יותר');
+if(t==='other')return`${q(w)} נמצאת ${['בשורה העליונה','בשורה האמצעית','בשורה התחתונה'][a[0]]}, והקשת ${q(g)} שרחוקה ממנה. למצוא את ${q(w)} בעיניים לפני ההקשה.`;
+return`במקום ${q(w)} הקשת ${q(g)} שלידה. לכוון את ${q(w)} קצת ${dir[0]}.`}
+function report(log){const now=[...new Set(log.map(x=>nm(x[0])))],prev=S.lastMiss;S.lastMiss=now;S.tip=((S.tip??-1)+1)%DEEP.length;save();
+let change='';if(prev){const better=prev.filter(c=>!now.includes(c)),again=now.filter(c=>prev.includes(c)),fresh=now.filter(c=>!prev.includes(c));
+change='<h2 style="margin-top:14px">לעומת הסבב הקודם</h2>'+[better.length&&`<p>הפעם בלי טעויות ב: <b>${better.join(', ')}</b></p>`,again.length&&`<p>חזרו שוב: <b>${again.join(', ')}</b></p>`,fresh.length&&`<p>חדשות: <b>${fresh.join(', ')}</b></p>`].filter(Boolean).join('')||'';if(!prev.length&&!now.length)change+='<p>שני סבבים נקיים ברצף.</p>'}
+const tip=`<p style="margin-top:14px"><b>טיפ להפעם:</b> ${DEEP[S.tip]}</p>`;
+if(!log.length)return'<p style="margin-top:14px">לא פספסת כלום בסבב הזה.</p>'+change+tip;
+const pairs={};log.forEach(e=>{const k=e[0]+'\u0001'+e[1];(pairs[k]=pairs[k]||{n:0,e}).n++});
+const top=Object.values(pairs).sort((a,b)=>b.n-a.n).slice(0,3);
+const late=log.filter(x=>x[3]>=3).length,early=log.filter(x=>x[3]<2).length,tired=late>=3&&late>=2*early+1?'<p style="margin-top:8px"><b>היו יותר טעויות בסוף הסבב.</b> אולי היד התעייפה.</p>':'';
+return'<h2 style="margin-top:14px">איך לשפר, לפי הסבב הזה</h2>'+top.map(({n,e})=>`<p style="margin-top:8px">• ${advice(e).replace(/[<>&]/g,'')}${n>1?` <span class="mute">(${n} פעמים)</span>`:''}</p>`).join('')+tired+change+tip}
 function addReport(log){const letters=[...new Set(log.flatMap(([w,g])=>[w,g]).filter(c=>ROWS.join('').includes(c)&&c.length===1))];const missed=[...new Set(log.map(x=>x[0]).filter(c=>c!==' '))].slice(0,4);
 app.insertAdjacentHTML('beforeend',report(log)+(missed.length?`<div class="row"><button class="main" id="focus">לתרגל בדיוק את זה: ${missed.join(' ')}</button></div>`:''));
 if(missed.length)$('focus').onclick=()=>real(missed)}
