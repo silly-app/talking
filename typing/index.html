@@ -254,13 +254,14 @@ return`<h2 style="margin-top:14px">${title}</h2><svg viewBox="0 0 ${W} ${H}" dir
 ${pts.map((p,i)=>`<circle cx="${x(i)}" cy="${y(p[key])}" r="4" fill="var(--acc)"/><circle class="hit" cx="${x(i)}" cy="${y(p[key])}" r="14" fill="transparent" data-v="${d(p.t)}: ${p[key]}${unit}"/>`).join('')}
 <text x="${x(last)}" y="${y(pts[last][key])-9}" text-anchor="${last?'end':'middle'}" style="fill:var(--ink);font-weight:700">${pts[last][key]}${unit==='%'?'%':''}</text>
 <text x="${L}" y="${H-7}">${d(pts[0].t)}</text><text x="${W-R}" y="${H-7}" text-anchor="end">${d(pts[last].t)}</text></svg><p class="mute val" style="min-height:24px;font-size:15px">נגיעה בנקודה מציגה את הערך</p>`}
-function graphs(){const p=S.hist.filter(h=>h.ex==='סמסונג'&&h.hand===S.hand).slice(-20),sp=p.filter(h=>h.cpm);
-if(!p.length)return`<p style="margin-top:10px">אין עדיין סבבים ביד: ${S.hand}. אפשר להחליף יד במסך הראשי.</p>`;
+function graphs(hand){const p=S.hist.filter(h=>h.ex==='סמסונג'&&h.hand===hand).slice(-20),sp=p.filter(h=>h.cpm);
+if(!p.length)return`<p style="margin-top:10px">אין עדיין סבבים: ${hand}.</p>`;
 const lo=Math.max(0,Math.floor((Math.min(...p.map(h=>h.score))-5)/10)*10);
-return`<p class="mute" style="margin-top:8px">יד: ${S.hand}. עד 20 סבבים אחרונים, משמאל (ישן) לימין (חדש).</p>`+chart('דיוק',p,'score',lo,100,'%')+(sp.length?chart('מהירות (אותיות בדקה)',sp,'cpm',0,Math.ceil(Math.max(...sp.map(h=>h.cpm))*1.15/10)*10,' בדקה'):'')}
-function prog(){
-const rows=S.hist.slice(-30).reverse().map(h=>`<tr><td>${new Date(h.t).toLocaleDateString('he-IL',{day:'numeric',month:'numeric'})}</td><td>${h.ex}</td><td>${h.hand}</td><td>${h.text}</td></tr>`).join('');
-screen(head('ההתקדמות שלי')+graphs()+(rows?`<table><tr><th>תאריך</th><th>תרגיל</th><th>יד</th><th>תוצאה</th></tr>${rows}</table>`:'<p>עוד אין תוצאות.</p>')+repeats()+`<p class="mute" style="margin-top:10px">הנתונים נשמרים רק בדפדפן הזה.</p>`);
+return`<p class="mute" style="margin-top:8px">עד 20 סבבים אחרונים, משמאל (ישן) לימין (חדש).</p>`+chart('דיוק',p,'score',lo,100,'%')+(sp.length?chart('מהירות (אותיות בדקה)',sp,'cpm',0,Math.ceil(Math.max(...sp.map(h=>h.cpm))*1.15/10)*10,' בדקה'):'')}
+function prog(hand){hand=typeof hand==='string'?hand:S.hand;
+const rows=S.hist.filter(h=>h.hand===hand).slice(-30).reverse().map(h=>`<tr><td>${new Date(h.t).toLocaleDateString('he-IL',{day:'numeric',month:'numeric'})}</td><td>${h.ex}</td><td>${h.hand}</td><td>${h.text}</td></tr>`).join('');
+screen(head('ההתקדמות שלי')+`<div class="row">${['ימין','שמאל','שתי ידיים'].map(h=>`<button data-f="${h}" aria-pressed="${h===hand}" class="${h===hand?'main':''}">${h}</button>`).join('')}</div>`+graphs(hand)+(rows?`<table><tr><th>תאריך</th><th>תרגיל</th><th>יד</th><th>תוצאה</th></tr>${rows}</table>`:'<p>עוד אין תוצאות.</p>')+repeats()+`<p class="mute" style="margin-top:10px">הנתונים נשמרים רק בדפדפן הזה.</p>`);
+app.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>prog(b.dataset.f));
 app.querySelectorAll('.hit').forEach(c=>c.onclick=()=>{c.closest('svg').nextElementSibling.textContent=c.dataset.v});
 }
 home();
