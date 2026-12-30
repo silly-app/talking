@@ -245,9 +245,23 @@ later(()=>{if(n<3)return round();const a=Math.round(sum/3);record('שביל',a,a
 round();
 }
 
+function chart(title,pts,key,lo,hi,unit){const W=340,H=160,L=38,R=16,T=22,B=24;
+const x=i=>pts.length>1?L+i*(W-L-R)/(pts.length-1):(L+W-R)/2,y=v=>T+(hi-v)*(H-T-B)/(hi-lo||1);
+const d=t=>new Date(t).toLocaleDateString('he-IL',{day:'numeric',month:'numeric'}),last=pts.length-1;
+const grid=[lo,(lo+hi)/2,hi].map(v=>`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${Math.round(v)}</text>`).join('');
+return`<h2 style="margin-top:14px">${title}</h2><svg viewBox="0 0 ${W} ${H}" direction="ltr" role="img" aria-label="${title}" style="width:100%;background:var(--card);border-radius:14px;margin-top:6px;fill:var(--mute);font-size:12px">${grid}
+<polyline fill="none" stroke="var(--acc)" stroke-width="2" stroke-linejoin="round" points="${pts.map((p,i)=>x(i)+','+y(p[key])).join(' ')}"/>
+${pts.map((p,i)=>`<circle cx="${x(i)}" cy="${y(p[key])}" r="4" fill="var(--acc)"/><circle class="hit" cx="${x(i)}" cy="${y(p[key])}" r="14" fill="transparent" data-v="${d(p.t)}: ${p[key]}${unit}"/>`).join('')}
+<text x="${x(last)}" y="${y(pts[last][key])-9}" text-anchor="${last?'end':'middle'}" style="fill:var(--ink);font-weight:700">${pts[last][key]}${unit==='%'?'%':''}</text>
+<text x="${L}" y="${H-7}">${d(pts[0].t)}</text><text x="${W-R}" y="${H-7}" text-anchor="end">${d(pts[last].t)}</text></svg><p class="mute val" style="min-height:24px;font-size:15px">נגיעה בנקודה מציגה את הערך</p>`}
+function graphs(){const p=S.hist.filter(h=>h.ex==='סמסונג'&&h.hand===S.hand).slice(-20),sp=p.filter(h=>h.cpm);
+if(!p.length)return`<p style="margin-top:10px">אין עדיין סבבים ביד: ${S.hand}. אפשר להחליף יד במסך הראשי.</p>`;
+const lo=Math.max(0,Math.floor((Math.min(...p.map(h=>h.score))-5)/10)*10);
+return`<p class="mute" style="margin-top:8px">יד: ${S.hand}. עד 20 סבבים אחרונים, משמאל (ישן) לימין (חדש).</p>`+chart('דיוק',p,'score',lo,100,'%')+(sp.length?chart('מהירות (אותיות בדקה)',sp,'cpm',0,Math.ceil(Math.max(...sp.map(h=>h.cpm))*1.15/10)*10,' בדקה'):'')}
 function prog(){
 const rows=S.hist.slice(-30).reverse().map(h=>`<tr><td>${new Date(h.t).toLocaleDateString('he-IL',{day:'numeric',month:'numeric'})}</td><td>${h.ex}</td><td>${h.hand}</td><td>${h.text}</td></tr>`).join('');
-screen(head('ההתקדמות שלי')+(rows?`<table><tr><th>תאריך</th><th>תרגיל</th><th>יד</th><th>תוצאה</th></tr>${rows}</table>`:'<p>עוד אין תוצאות.</p>')+repeats()+`<p class="mute" style="margin-top:10px">הנתונים נשמרים רק בדפדפן הזה.</p>`);
+screen(head('ההתקדמות שלי')+graphs()+(rows?`<table><tr><th>תאריך</th><th>תרגיל</th><th>יד</th><th>תוצאה</th></tr>${rows}</table>`:'<p>עוד אין תוצאות.</p>')+repeats()+`<p class="mute" style="margin-top:10px">הנתונים נשמרים רק בדפדפן הזה.</p>`);
+app.querySelectorAll('.hit').forEach(c=>c.onclick=()=>{c.closest('svg').nextElementSibling.textContent=c.dataset.v});
 }
 home();
 </script>
