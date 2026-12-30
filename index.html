@@ -516,6 +516,9 @@ body.onhome .top{display:none}
 .grid{grid-auto-rows:minmax(60px,1fr)!important}
 .ex{min-height:60px!important}
 .grid{grid-auto-rows:minmax(40px,1fr)!important;gap:4px!important}.ex{min-height:40px!important;padding:3px 9px!important}
+.dfrow{display:flex;gap:6px;justify-content:center;margin:8px 0 0}.dfrow button{flex:1;padding:4px 0;border-radius:999px;font-size:13px;background:var(--card);border:1px solid var(--line);color:var(--ink);min-height:26px}.dfrow small{opacity:.6;font-size:11px}.dfrow button[aria-pressed=true]{background:var(--green,#2f6b4f);color:#fff;border-color:transparent}.dfrow button.hard[aria-pressed=true]{background:linear-gradient(180deg,#ffa246,#f57f1c)}.dfempty{text-align:center;font-size:14px;color:var(--soft);margin:14px 8px}.onhome .grid{margin-top:6px!important}
+.onhome .abar{height:54px!important}.onhome .play{height:44px!important;min-height:44px!important}.onhome .acts{margin:6px 0 2px!important}.onhome .tipbox{padding-bottom:24px!important}.onhome .grid{grid-auto-rows:minmax(37px,1fr)!important}.onhome .ex{min-height:37px!important;padding:2px 9px!important}.dfrow{margin-top:6px}
+.onhome .grid.few{flex:none!important;grid-auto-rows:62px!important;align-content:start;max-height:none!important}
 </style>
 </head>
 <body>
@@ -666,6 +669,8 @@ function merge(r){if(!r||!r.log)return;if(r.hid&&!S.hid)S.hid=r.hid;S.dels=[...n
 
 const today=()=>S.log[dkey()]||[];
 const doneToday=id=>today().some(x=>x.ex===id);
+const lastFeel=id=>{let b=null;for(const k in S.log)for(const x of S.log[k])if(x.ex===id&&(!b||x.t>b.t))b=x;return b?b.feel:null};
+const DF=()=>S.df||"all";const visEX=()=>DF()==="all"?EX:EX.filter(x=>lastFeel(x.id)===DF());
 const everDone=id=>Object.values(S.log).some(a=>a.some(x=>x.ex===id));
 let view={name:"home"},session=null;
 function toast(m){const t=$("#toast");t.textContent=m;t.style.display="block";clearTimeout(t._t);t._t=setTimeout(()=>t.style.display="none",3200)}
@@ -700,7 +705,9 @@ function home(){
   </div>
   <section>
     
-    <div class="grid">${EX.map(x=>`<div class="exw"><button class="ex" data-open="${x.id}"><span class="n">${String(x.id).padStart(2,"0")}</span><span class="t">${x.short}${x.isNew&&!everDone(x.id)?`<span class="newb">חדש</span>`:""}</span><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${ICON[x.id]}</svg></span><span class="chev" aria-hidden="true">‹</span>${doneToday(x.id)?`<span class="done" aria-label="בוצע היום">✓</span>`:""}</button><button class="pick" data-sel="${x.id}" aria-pressed="${S.sel.includes(x.id)}" aria-label="בחירת תרגיל ${x.id} לרצף">${S.sel.includes(x.id)?S.sel.indexOf(x.id)+1:""}</button></div>`).join("")}</div>
+    <div class="dfrow" role="group" aria-label="סינון לפי דרגת קושי">${[["all","הכל"],["easy","קל"],["ok","בסדר"],["hard","קשה"]].map(([k,l])=>`<button data-dfil="${k}" class="${k}" aria-pressed="${DF()===k}">${l}${k==="all"?"":` <small>${EX.filter(x=>lastFeel(x.id)===k).length}</small>`}</button>`).join("")}</div>
+    ${visEX().length?"":`<p class="dfempty">אין עדיין תרגילים שסימנת "${FEEL[DF()]}". הסינון לפי הסימון האחרון של כל תרגיל.</p>`}
+    <div class="grid ${DF()==="all"?"":"few"}">${visEX().map(x=>`<div class="exw"><button class="ex" data-open="${x.id}"><span class="n">${String(x.id).padStart(2,"0")}</span><span class="t">${x.short}${x.isNew&&!everDone(x.id)?`<span class="newb">חדש</span>`:""}</span><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${ICON[x.id]}</svg></span><span class="chev" aria-hidden="true">‹</span>${doneToday(x.id)?`<span class="done" aria-label="בוצע היום">✓</span>`:""}</button><button class="pick" data-sel="${x.id}" aria-pressed="${S.sel.includes(x.id)}" aria-label="בחירת תרגיל ${x.id} לרצף">${S.sel.includes(x.id)?S.sel.indexOf(x.id)+1:""}</button></div>`).join("")}</div>
   </section>
   ${HILLS}
 `}
@@ -790,7 +797,8 @@ const H=ev=>{
   if(b.dataset.hf){HS.f=b.dataset.hf;render();return}
   if(b.dataset.hr){HS.r=+b.dataset.hr;render();return}
   if(b.id==="shareHist"){shareHist();return}
-  if(b.id==="randSel"){const ids=EX.map(x=>x.id);for(let i=ids.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ids[i],ids[j]]=[ids[j],ids[i]]}S.sel=ids.slice(0,4);save();const y=scrollY;render();scrollTo(0,y);toast("נבחרו 4 תרגילים. אפשר להתחיל.");return}
+  if(b.dataset.dfil){S.df=b.dataset.dfil;save();render();return}
+  if(b.id==="randSel"){const ids=visEX().map(x=>x.id);for(let i=ids.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ids[i],ids[j]]=[ids[j],ids[i]]}S.sel=ids.slice(0,4);save();const y=scrollY;render();scrollTo(0,y);toast("נבחרו "+S.sel.length+" תרגילים. אפשר להתחיל.");return}
   if(b.id==="clearSel"){S.sel=[];save();render();return}
   if(b.id==="start"&&!S.sel.length){toast("סמן בעיגול 3–4 תרגילים, ואז מתחילים.");document.querySelector(".grid").scrollIntoView({behavior:"smooth",block:"start"});return}
   if(b.id==="start"){session={list:S.sel.slice(),start:Date.now()};openEx(session.list[0]);return}
